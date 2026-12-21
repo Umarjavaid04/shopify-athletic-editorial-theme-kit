@@ -1,0 +1,1609 @@
+{% comment %} Made From Iron — Stronger You editorial banner (standalone Shopify section). {% endcomment %}
+{% liquid
+  assign sid = section.id
+  assign ss = section.settings
+  assign desktop_image = ss.desktop_image | default: ss.mobile_image
+  assign gradient_alpha = ss.gradient_opacity | divided_by: 100.0
+  assign gradient_mobile_alpha = ss.mobile_gradient_opacity | divided_by: 100.0
+%}
+<section id="mfi-stronger-{{ sid }}" class="mfi-stronger" style="--bg:{{ ss.background_color }};--fg:{{ ss.text_color }};--muted:{{ ss.body_color }};--accent:{{ ss.accent_color }};--h:{{ ss.desktop_height }}px;--mh:{{ ss.mobile_height }}px;--content-max:{{ ss.content_width }}px;--left:{{ ss.content_left }}%;--top:{{ ss.content_top }}%;--right-pad:{{ ss.desktop_right_padding }}px;--pad:{{ ss.desktop_padding }}px;--mpad:{{ ss.mobile_padding }}px;--heading:{{ ss.heading_size }}px;--heading-m:{{ ss.mobile_heading_size }}px;--heading-lh:{{ ss.heading_line_height | divided_by: 100.0 }};--heading-lh-m:{{ ss.mobile_heading_line_height | divided_by: 100.0 }};--heading-track:{{ ss.heading_tracking | divided_by: 10.0 }}px;--heading-track-m:{{ ss.mobile_heading_tracking | divided_by: 10.0 }}px;--body:{{ ss.body_size }}px;--body-m:{{ ss.mobile_body_size }}px;--body-lh:{{ ss.body_line_height | divided_by: 100.0 }};--body-lh-m:{{ ss.mobile_body_line_height | divided_by: 100.0 }};--body-width:{{ ss.body_width }}px;--eyebrow:{{ ss.eyebrow_size }}px;--eyebrow-m:{{ ss.mobile_eyebrow_size }}px;--eyebrow-track:{{ ss.eyebrow_tracking | divided_by: 10.0 }}px;--eyebrow-track-m:{{ ss.mobile_eyebrow_tracking | divided_by: 10.0 }}px;--feature-size:{{ ss.feature_text_size }}px;--feature-size-m:{{ ss.mobile_feature_text_size }}px;--feature-icon:{{ ss.icon_size }}px;--feature-icon-m:{{ ss.mobile_icon_size }}px;--feature-gap:{{ ss.feature_gap }}px;--feature-gap-m:{{ ss.mobile_feature_gap }}px;--content-gap:{{ ss.content_gap }}px;--content-gap-m:{{ ss.mobile_content_gap }}px;--grad-start:{{ ss.gradient_start }}%;--grad-end:{{ ss.gradient_end }}%;--grad-alpha:{{ ss.gradient_opacity | divided_by: 100.0 }};--grad-m-alpha:{{ ss.mobile_gradient_opacity | divided_by: 100.0 }};--image-pos:{{ ss.image_position }};--mobile-image-pos:{{ ss.mobile_image_position }};--line-color:{{ ss.line_color }};--line-width:{{ ss.line_width }}px;--section-radius:{{ ss.section_radius }}px;">
+  <div class="mfi-stronger__scene">
+    <div class="mfi-stronger__photo">
+      {% if desktop_image != blank %}
+        <picture>
+          {% if ss.mobile_image != blank %}<source media="(max-width: 749px)" srcset="{{ ss.mobile_image | image_url: width: 750 }} 750w, {{ ss.mobile_image | image_url: width: 1100 }} 1100w, {{ ss.mobile_image | image_url: width: 1500 }} 1500w" sizes="100vw">{% endif %}
+          {{ desktop_image | image_url: width: 2400 | image_tag: class: 'mfi-stronger__img', loading: 'lazy', widths: '750, 1100, 1500, 1800, 2200, 2400', sizes: '100vw' }}
+        </picture>
+      {% else %}
+        {% render 'mfi-asset-image', asset: 'mfi-stronger.jpg', image_class: 'mfi-stronger__img', alt: 'Athlete resting between training sets', eager: false %}
+      {% endif %}
+    </div>
+    <div class="mfi-stronger__gradient"></div>
+    {% if ss.show_top_line %}<span class="mfi-stronger__edge mfi-stronger__edge--top" aria-hidden="true"></span>{% endif %}
+    {% if ss.show_bottom_line %}<span class="mfi-stronger__edge mfi-stronger__edge--bottom" aria-hidden="true"></span>{% endif %}
+    {% if ss.show_center_line %}<span class="mfi-stronger__edge mfi-stronger__edge--center" aria-hidden="true"></span>{% endif %}
+    <div class="mfi-stronger__container">
+      <div class="mfi-stronger__content">
+        {% if ss.eyebrow != blank %}<div class="mfi-stronger__eyebrow">{{ ss.eyebrow }}</div>{% endif %}
+        {% if ss.heading != blank %}<div class="mfi-stronger__heading" role="heading" aria-level="2">{{ ss.heading }}</div>{% endif %}
+        {% if ss.description != blank %}<div class="mfi-stronger__body">{{ ss.description }}</div>{% endif %}
+        {% if ss.show_features and section.blocks.size > 0 %}
+          <div class="mfi-stronger__features" aria-label="{{ ss.features_accessibility_label | escape }}">
+            {% for block in section.blocks %}
+              <div class="mfi-stronger__feature" {{ block.shopify_attributes }}>
+                {% if block.settings.show_icon %}
+                  <div class="mfi-stronger__icon" aria-hidden="true">
+                    {% if block.settings.icon_image != blank %}
+                      {{ block.settings.icon_image | image_url: width: 240 | image_tag: loading: 'lazy', class: 'mfi-stronger__icon-image', widths: '60, 120, 240' }}
+                    {% else %}
+                      {% case block.settings.icon %}
+                        {% when 'dumbbell' %}<svg viewBox="0 0 48 48"><path d="M4 20v8m5-13v18m6-23v28m18-28v28m6-23v18m5-13v8M15 24h18"/></svg>
+                        {% when 'brain' %}<svg viewBox="0 0 48 48"><path d="M24 10c-3-5-12-4-14 2-7 0-8 9-4 13-3 7 3 13 10 12 3 3 7 2 8-2V13m0-3c3-5 12-4 14 2 7 0 8 9 4 13 3 7-3 13-10 12-3 3-7 2-8-2V13M15 15c2 2 3 4 2 7m-7 4c5-1 7 2 8 5m15-16c-2 2-3 4-2 7m7 4c-5-1-7 2-8 5"/></svg>
+                        {% when 'chart' %}<svg viewBox="0 0 48 48"><path d="M5 40h38M9 40V27h8v13m6 0V20h8v20m6 0V12h7v28M6 19l12-8 10 4 13-10m-8 0h8v8"/></svg>
+                        {% when 'bolt' %}<svg viewBox="0 0 48 48"><path d="M27 3 9 26h13l-2 19 19-26H25z"/></svg>
+                        {% when 'heart' %}<svg viewBox="0 0 48 48"><path d="M24 42 7 26C-1 16 12 3 24 15 36 3 49 16 41 26z"/></svg>
+                        {% when 'star' %}<svg viewBox="0 0 48 48"><path d="m24 4 6.3 12.8 14.1 2-10.2 10 2.4 14.1L24 36.3 11.4 43l2.4-14.1-10.2-10 14.1-2z"/></svg>
+                        {% when 'shield' %}<svg viewBox="0 0 48 48"><path d="M24 4 41 11v13c0 11-7 17-17 21C14 41 7 35 7 24V11zM16 24l6 6 11-13"/></svg>
+                        {% when 'check' %}<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19"/><path d="m13 24 8 8 14-16"/></svg>
+                        {% else %}<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19"/><path d="M24 11v26M11 24h26"/></svg>
+                      {% endcase %}
+                    {% endif %}
+                  </div>
+                {% endif %}
+                {% if block.settings.title != blank %}<div class="mfi-stronger__feature-text">{{ block.settings.title }}</div>{% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  #mfi-stronger-{{ sid }}{position:relative;width:100%;background:var(--bg);color:var(--fg);overflow:hidden;border-radius:var(--section-radius)}
+  #mfi-stronger-{{ sid }} *,#mfi-stronger-{{ sid }} *::before,#mfi-stronger-{{ sid }} *::after{box-sizing:border-box}
+  #mfi-stronger-{{ sid }} .mfi-stronger__scene{position:relative;height:var(--h);min-height:260px;isolation:isolate;overflow:hidden}
+  #mfi-stronger-{{ sid }} .mfi-stronger__photo,#mfi-stronger-{{ sid }} .mfi-stronger__photo picture,#mfi-stronger-{{ sid }} .mfi-stronger__gradient,#mfi-stronger-{{ sid }} .mfi-stronger__placeholder{position:absolute;inset:0;width:100%;height:100%}
+  #mfi-stronger-{{ sid }} .mfi-stronger__img{display:block;width:100%;height:100%;object-fit:cover;object-position:var(--image-pos)}
+  #mfi-stronger-{{ sid }} .mfi-stronger__placeholder{background:#2b2b2b;opacity:.28}
+  #mfi-stronger-{{ sid }} .mfi-stronger__placeholder-svg{width:100%;height:100%;object-fit:cover}
+  #mfi-stronger-{{ sid }} .mfi-stronger__gradient{z-index:1;pointer-events:none;background:linear-gradient({{ ss.gradient_angle }}deg,{{ ss.gradient_color | color_modify: 'alpha', 0 }} var(--grad-start),{{ ss.gradient_color | color_modify: 'alpha', gradient_alpha }} var(--grad-end))}
+  #mfi-stronger-{{ sid }} .mfi-stronger__container{position:relative;z-index:2;width:100%;height:100%;padding:var(--pad)}
+  #mfi-stronger-{{ sid }} .mfi-stronger__content{position:absolute;width:min(var(--content-max),calc(100% - var(--left) - var(--pad)));left:var(--left);top:var(--top);transform:translateY(-50%);text-align:{{ ss.text_align }};padding-right:var(--right-pad)}
+  #mfi-stronger-{{ sid }} .mfi-stronger__eyebrow,#mfi-stronger-{{ sid }} .mfi-stronger__heading,#mfi-stronger-{{ sid }} .mfi-stronger__body,#mfi-stronger-{{ sid }} .mfi-stronger__feature-text{color:inherit}
+  #mfi-stronger-{{ sid }} .mfi-stronger__eyebrow{font-size:var(--eyebrow);font-weight:{{ ss.eyebrow_weight }};letter-spacing:var(--eyebrow-track);line-height:{{ ss.eyebrow_line_height | divided_by: 100.0 }};text-transform:{{ ss.eyebrow_transform }};margin:0 0 {{ ss.eyebrow_bottom_gap }}px}
+  #mfi-stronger-{{ sid }} .mfi-stronger__heading{font-size:var(--heading);font-weight:{{ ss.heading_weight }};letter-spacing:var(--heading-track);line-height:var(--heading-lh);text-transform:{{ ss.heading_transform }};margin:0 0 {{ ss.heading_bottom_gap }}px;overflow-wrap:break-word}
+  #mfi-stronger-{{ sid }} .mfi-stronger__heading p,#mfi-stronger-{{ sid }} .mfi-stronger__eyebrow p,#mfi-stronger-{{ sid }} .mfi-stronger__body p,#mfi-stronger-{{ sid }} .mfi-stronger__feature-text p{margin:0}
+  #mfi-stronger-{{ sid }} .mfi-stronger__heading strong,#mfi-stronger-{{ sid }} .mfi-stronger__eyebrow strong,#mfi-stronger-{{ sid }} .mfi-stronger__body strong,#mfi-stronger-{{ sid }} .mfi-stronger__feature-text strong{color:var(--accent);font-weight:inherit}
+  #mfi-stronger-{{ sid }} .mfi-stronger__body{max-width:var(--body-width);font-size:var(--body);line-height:var(--body-lh);font-weight:{{ ss.body_weight }};letter-spacing:{{ ss.body_tracking | divided_by: 10.0 }}px;color:var(--muted);margin:0 0 {{ ss.body_bottom_gap }}px}
+  #mfi-stronger-{{ sid }} .mfi-stronger__features{display:grid;grid-template-columns:repeat({{ ss.feature_columns }},minmax(0,1fr));gap:var(--feature-gap);align-items:start;text-align:{{ ss.feature_align }};max-width:{{ ss.features_width }}px}
+  #mfi-stronger-{{ sid }} .mfi-stronger__feature{min-width:0;display:flex;flex-direction:column;align-items:{% if ss.feature_align == 'center' %}center{% elsif ss.feature_align == 'right' %}flex-end{% else %}flex-start{% endif %};gap:var(--content-gap)}
+  #mfi-stronger-{{ sid }} .mfi-stronger__icon{width:var(--feature-icon);height:var(--feature-icon);color:{{ ss.icon_color }};flex-shrink:0}
+  #mfi-stronger-{{ sid }} .mfi-stronger__icon svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;display:block}
+  #mfi-stronger-{{ sid }} .mfi-stronger__icon-image{width:100%;height:100%;object-fit:contain;display:block}
+  #mfi-stronger-{{ sid }} .mfi-stronger__feature-text{font-size:var(--feature-size);font-weight:{{ ss.feature_weight }};line-height:{{ ss.feature_line_height | divided_by: 100.0 }};letter-spacing:{{ ss.feature_tracking | divided_by: 10.0 }}px;text-transform:{{ ss.feature_transform }};overflow-wrap:break-word}
+  #mfi-stronger-{{ sid }} .mfi-stronger__edge{position:absolute;z-index:3;background:var(--line-color);pointer-events:none}
+  #mfi-stronger-{{ sid }} .mfi-stronger__edge--top{height:var(--line-width);top:0;left:0;right:0}
+  #mfi-stronger-{{ sid }} .mfi-stronger__edge--bottom{height:var(--line-width);bottom:0;left:0;right:0}
+  #mfi-stronger-{{ sid }} .mfi-stronger__edge--center{width:var(--line-width);height:100%;top:0;left:{{ ss.center_line_position }}%}
+  @media(max-width:749px){
+    #mfi-stronger-{{ sid }} .mfi-stronger__scene{height:var(--mh);min-height:300px}
+    #mfi-stronger-{{ sid }} .mfi-stronger__img{object-position:var(--mobile-image-pos)}
+    #mfi-stronger-{{ sid }} .mfi-stronger__gradient{background:linear-gradient({{ ss.mobile_gradient_angle }}deg,{{ ss.gradient_color | color_modify: 'alpha', 0 }} {{ ss.mobile_gradient_start }}%,{{ ss.gradient_color | color_modify: 'alpha', gradient_mobile_alpha }} {{ ss.mobile_gradient_end }}%)}
+    #mfi-stronger-{{ sid }} .mfi-stronger__container{padding:var(--mpad)}
+    #mfi-stronger-{{ sid }} .mfi-stronger__content{left:{{ ss.mobile_content_left }}%;top:{{ ss.mobile_content_top }}%;width:min({{ ss.mobile_content_width }}px,calc(100% - var(--mpad)*2));transform:translateY(-50%);padding-right:0;text-align:{{ ss.mobile_text_align }}}
+    #mfi-stronger-{{ sid }} .mfi-stronger__eyebrow{font-size:var(--eyebrow-m);letter-spacing:var(--eyebrow-track-m);margin-bottom:{{ ss.mobile_eyebrow_gap }}px}
+    #mfi-stronger-{{ sid }} .mfi-stronger__heading{font-size:var(--heading-m);line-height:var(--heading-lh-m);letter-spacing:var(--heading-track-m);margin-bottom:{{ ss.mobile_heading_gap }}px}
+    #mfi-stronger-{{ sid }} .mfi-stronger__body{font-size:var(--body-m);line-height:var(--body-lh-m);letter-spacing:{{ ss.mobile_body_tracking | divided_by: 10.0 }}px;margin-bottom:{{ ss.mobile_body_gap }}px}
+    #mfi-stronger-{{ sid }} .mfi-stronger__features{grid-template-columns:repeat({{ ss.mobile_feature_columns }},minmax(0,1fr));gap:var(--feature-gap-m);max-width:100%;text-align:{{ ss.mobile_feature_align }}}
+    #mfi-stronger-{{ sid }} .mfi-stronger__feature{align-items:{% if ss.mobile_feature_align == 'center' %}center{% elsif ss.mobile_feature_align == 'right' %}flex-end{% else %}flex-start{% endif %};gap:var(--content-gap-m)}
+    #mfi-stronger-{{ sid }} .mfi-stronger__icon{width:var(--feature-icon-m);height:var(--feature-icon-m)}
+    #mfi-stronger-{{ sid }} .mfi-stronger__feature-text{font-size:var(--feature-size-m)}
+    {% unless ss.mobile_show_center_line %}#mfi-stronger-{{ sid }} .mfi-stronger__edge--center{display:none}{% endunless %}
+  }
+
+#mfi-stronger-{{ sid }} .mfi-stronger__img{object-fit:{{ ss.image_fit }}}
+{% if ss.image_layout == 'split' %}
+ #mfi-stronger-{{ sid }} .mfi-stronger__scene{height:auto;min-height:var(--h);display:grid;grid-template-columns:{{ ss.photo_width }}% minmax(0,1fr);align-items:stretch}
+ #mfi-stronger-{{ sid }} .mfi-stronger__photo{position:relative;inset:auto;height:auto;min-height:var(--h)}
+ #mfi-stronger-{{ sid }} .mfi-stronger__photo > .mfi-stronger__img{position:absolute;inset:0}
+ #mfi-stronger-{{ sid }} .mfi-stronger__container{display:flex;align-items:center;padding:40px var(--pad);height:auto}
+ #mfi-stronger-{{ sid }} .mfi-stronger__content{position:relative;inset:auto;transform:none;width:100%;max-width:var(--content-max)}
+ #mfi-stronger-{{ sid }} .mfi-stronger__gradient{width:{{ ss.photo_width }}%;background:linear-gradient({{ ss.gradient_angle }}deg,{{ ss.gradient_color | color_modify: 'alpha', 0 }} var(--grad-start),{{ ss.gradient_color | color_modify: 'alpha', gradient_alpha }} var(--grad-end))}
+{% endif %}
+@media(max-width:749px){
+ #mfi-stronger-{{ sid }} .mfi-stronger__img{object-fit:{{ ss.mobile_image_fit }}}
+ {% if ss.image_layout == 'split' %}
+  #mfi-stronger-{{ sid }} .mfi-stronger__scene{display:flex;flex-direction:column;height:auto;min-height:var(--mh)}
+  #mfi-stronger-{{ sid }} .mfi-stronger__photo{height:{{ ss.mobile_photo_height }}px;min-height:0;flex:none}
+  #mfi-stronger-{{ sid }} .mfi-stronger__container{padding:32px var(--mpad);height:auto}
+  #mfi-stronger-{{ sid }} .mfi-stronger__content{inset:auto;transform:none;width:100%;max-width:{{ ss.mobile_content_width }}px;margin-inline:auto}
+  #mfi-stronger-{{ sid }} .mfi-stronger__gradient{width:100%;height:{{ ss.mobile_photo_height }}px;background:linear-gradient({{ ss.mobile_gradient_angle }}deg,{{ ss.gradient_color | color_modify: 'alpha', 0 }} {{ ss.mobile_gradient_start }}%,{{ ss.gradient_color | color_modify: 'alpha', gradient_mobile_alpha }} {{ ss.mobile_gradient_end }}%)}
+ {% endif %}
+}
+
+
+#mfi-stronger-{{ sid }} .mfi-stronger__gradient{display:{% if ss.gradient_enabled %}block{% else %}none{% endif %}}
+{% if ss.gradient_hard_edge %}
+#mfi-stronger-{{ sid }} .mfi-stronger__gradient{background:linear-gradient({{ ss.gradient_angle }}deg,transparent 0%,transparent var(--grad-end),{{ ss.gradient_color | color_modify: 'alpha', gradient_alpha }} var(--grad-end))}
+{% endif %}
+@media(max-width:749px){
+ #mfi-stronger-{{ sid }} .mfi-stronger__gradient{display:{% if ss.mobile_gradient_enabled %}block{% else %}none{% endif %}}
+ {% if ss.gradient_hard_edge %}#mfi-stronger-{{ sid }} .mfi-stronger__gradient{background:linear-gradient({{ ss.mobile_gradient_angle }}deg,transparent 0%,transparent {{ ss.mobile_gradient_end }}%,{{ ss.gradient_color | color_modify: 'alpha', gradient_mobile_alpha }} {{ ss.mobile_gradient_end }}%)}{% endif %}
+}
+
+</style>
+{% render 'mfi-section-motion', section: section %}
+{% render 'mfi-section-typography', section: section %}
+{% schema %}
+{
+  "name": "MFI Stronger You",
+  "tag": "section",
+  "class": "mfi-stronger-wrapper",
+  "max_blocks": 12,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Background images"
+    },
+    {
+      "type": "image_picker",
+      "id": "desktop_image",
+      "label": "Desktop background image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile background image"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Desktop image position",
+      "options": [
+        {
+          "value": "left center",
+          "label": "Left"
+        },
+        {
+          "value": "center center",
+          "label": "Center"
+        },
+        {
+          "value": "right center",
+          "label": "Right"
+        },
+        {
+          "value": "center top",
+          "label": "Top"
+        },
+        {
+          "value": "center bottom",
+          "label": "Bottom"
+        }
+      ],
+      "default": "center center"
+    },
+    {
+      "type": "select",
+      "id": "mobile_image_position",
+      "label": "Mobile image position",
+      "options": [
+        {
+          "value": "left center",
+          "label": "Left"
+        },
+        {
+          "value": "center center",
+          "label": "Center"
+        },
+        {
+          "value": "right center",
+          "label": "Right"
+        },
+        {
+          "value": "center top",
+          "label": "Top"
+        },
+        {
+          "value": "center bottom",
+          "label": "Bottom"
+        }
+      ],
+      "default": "center center"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#111111"
+    },
+    {
+      "type": "range",
+      "id": "desktop_height",
+      "label": "Desktop section height",
+      "min": 280,
+      "max": 900,
+      "step": 10,
+      "unit": "px",
+      "default": 410
+    },
+    {
+      "type": "range",
+      "id": "mobile_height",
+      "label": "Mobile section height",
+      "min": 350,
+      "max": 1000,
+      "step": 10,
+      "unit": "px",
+      "default": 700
+    },
+    {
+      "type": "range",
+      "id": "section_radius",
+      "label": "Section corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Black image gradient"
+    },
+    {
+      "type": "range",
+      "id": "gradient_angle",
+      "label": "Desktop gradient direction",
+      "min": 0,
+      "max": 360,
+      "step": 5,
+      "unit": "deg",
+      "default": 90
+    },
+    {
+      "type": "range",
+      "id": "gradient_start",
+      "label": "Desktop gradient fade begins",
+      "min": 0,
+      "max": 90,
+      "step": 1,
+      "unit": "%",
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "gradient_end",
+      "label": "Desktop gradient full darkness at",
+      "min": 10,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 74
+    },
+    {
+      "type": "range",
+      "id": "gradient_opacity",
+      "label": "Desktop gradient darkness",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 92
+    },
+    {
+      "type": "range",
+      "id": "mobile_gradient_angle",
+      "label": "Mobile gradient direction",
+      "min": 0,
+      "max": 360,
+      "step": 5,
+      "unit": "deg",
+      "default": 180
+    },
+    {
+      "type": "range",
+      "id": "mobile_gradient_start",
+      "label": "Mobile fade begins",
+      "min": 0,
+      "max": 90,
+      "step": 1,
+      "unit": "%",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "mobile_gradient_end",
+      "label": "Mobile full darkness at",
+      "min": 10,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 75
+    },
+    {
+      "type": "range",
+      "id": "mobile_gradient_opacity",
+      "label": "Mobile gradient darkness",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 94
+    },
+    {
+      "type": "header",
+      "content": "Text content (rich text)"
+    },
+    {
+      "type": "richtext",
+      "id": "eyebrow",
+      "label": "Small top text",
+      "default": "<p>MORE THAN FITNESS</p>"
+    },
+    {
+      "type": "richtext",
+      "id": "heading",
+      "label": "Main heading",
+      "default": "<p>A STRONGER</p><p>YOU.</p>"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "<p>Made From Iron is about more than just lifting weights. It's about discipline, better habits, and becoming the strongest version of yourself in every area of life.</p>"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Heading / primary text color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "body_color",
+      "label": "Description color",
+      "default": "#E4E4E4"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Bold rich text accent color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "header",
+      "content": "Desktop typography"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading font size",
+      "min": 20,
+      "max": 110,
+      "step": 1,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "heading_weight",
+      "label": "Heading font weight",
+      "min": 300,
+      "max": 900,
+      "step": 100,
+      "default": 900
+    },
+    {
+      "type": "range",
+      "id": "heading_line_height",
+      "label": "Heading line height",
+      "min": 80,
+      "max": 160,
+      "step": 5,
+      "unit": "%",
+      "default": 95
+    },
+    {
+      "type": "range",
+      "id": "heading_tracking",
+      "label": "Heading letter spacing x0.1",
+      "min": -50,
+      "max": 50,
+      "step": 1,
+      "default": -20
+    },
+    {
+      "type": "select",
+      "id": "heading_transform",
+      "label": "Heading capitalization",
+      "options": [
+        {
+          "value": "uppercase",
+          "label": "Uppercase"
+        },
+        {
+          "value": "none",
+          "label": "As typed"
+        },
+        {
+          "value": "capitalize",
+          "label": "Title case"
+        }
+      ],
+      "default": "uppercase"
+    },
+    {
+      "type": "range",
+      "id": "heading_bottom_gap",
+      "label": "Gap below heading",
+      "min": 0,
+      "max": 80,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_size",
+      "label": "Top text font size",
+      "min": 8,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_weight",
+      "label": "Top text weight",
+      "min": 300,
+      "max": 900,
+      "step": 100,
+      "default": 700
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_tracking",
+      "label": "Top text letter spacing x0.1",
+      "min": -10,
+      "max": 70,
+      "step": 1,
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_line_height",
+      "label": "Top text line height",
+      "min": 90,
+      "max": 200,
+      "step": 5,
+      "unit": "%",
+      "default": 140
+    },
+    {
+      "type": "select",
+      "id": "eyebrow_transform",
+      "label": "Top text capitalization",
+      "options": [
+        {
+          "value": "uppercase",
+          "label": "Uppercase"
+        },
+        {
+          "value": "none",
+          "label": "As typed"
+        },
+        {
+          "value": "capitalize",
+          "label": "Title case"
+        }
+      ],
+      "default": "uppercase"
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_bottom_gap",
+      "label": "Gap below top text",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "body_size",
+      "label": "Description font size",
+      "min": 10,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "body_weight",
+      "label": "Description weight",
+      "min": 300,
+      "max": 900,
+      "step": 100,
+      "default": 400
+    },
+    {
+      "type": "range",
+      "id": "body_line_height",
+      "label": "Description line height",
+      "min": 100,
+      "max": 220,
+      "step": 5,
+      "unit": "%",
+      "default": 145
+    },
+    {
+      "type": "range",
+      "id": "body_tracking",
+      "label": "Description letter spacing x0.1",
+      "min": -20,
+      "max": 40,
+      "step": 1,
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "body_width",
+      "label": "Description max width",
+      "min": 200,
+      "max": 800,
+      "step": 10,
+      "unit": "px",
+      "default": 450
+    },
+    {
+      "type": "range",
+      "id": "body_bottom_gap",
+      "label": "Gap below description",
+      "min": 0,
+      "max": 90,
+      "step": 1,
+      "unit": "px",
+      "default": 31
+    },
+    {
+      "type": "header",
+      "content": "Desktop content layout"
+    },
+    {
+      "type": "range",
+      "id": "content_width",
+      "label": "Content max width",
+      "min": 300,
+      "max": 850,
+      "step": 10,
+      "unit": "px",
+      "default": 510
+    },
+    {
+      "type": "range",
+      "id": "content_left",
+      "label": "Content horizontal position",
+      "min": 0,
+      "max": 90,
+      "step": 1,
+      "unit": "%",
+      "default": 63
+    },
+    {
+      "type": "range",
+      "id": "content_top",
+      "label": "Content vertical position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "desktop_right_padding",
+      "label": "Content right padding",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "desktop_padding",
+      "label": "Section inner padding",
+      "min": 0,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "select",
+      "id": "text_align",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "Features / icons"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_features",
+      "label": "Show icon features",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "features_accessibility_label",
+      "label": "Features accessibility label",
+      "default": "Our core pillars"
+    },
+    {
+      "type": "range",
+      "id": "feature_columns",
+      "label": "Desktop icon columns",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "features_width",
+      "label": "Features max width",
+      "min": 240,
+      "max": 800,
+      "step": 10,
+      "unit": "px",
+      "default": 510
+    },
+    {
+      "type": "range",
+      "id": "feature_gap",
+      "label": "Desktop feature column gap",
+      "min": 0,
+      "max": 70,
+      "step": 1,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "content_gap",
+      "label": "Desktop icon to label gap",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "feature_align",
+      "label": "Desktop feature alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "label": "Desktop icon size",
+      "min": 15,
+      "max": 90,
+      "step": 1,
+      "unit": "px",
+      "default": 39
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Default icon color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "range",
+      "id": "feature_text_size",
+      "label": "Desktop feature text font size",
+      "min": 8,
+      "max": 26,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "feature_weight",
+      "label": "Feature label weight",
+      "min": 300,
+      "max": 900,
+      "step": 100,
+      "default": 800
+    },
+    {
+      "type": "range",
+      "id": "feature_line_height",
+      "label": "Feature label line height",
+      "min": 90,
+      "max": 200,
+      "step": 5,
+      "unit": "%",
+      "default": 130
+    },
+    {
+      "type": "range",
+      "id": "feature_tracking",
+      "label": "Feature letter spacing x0.1",
+      "min": -20,
+      "max": 50,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "select",
+      "id": "feature_transform",
+      "label": "Feature text case",
+      "options": [
+        {
+          "value": "uppercase",
+          "label": "Uppercase"
+        },
+        {
+          "value": "none",
+          "label": "As typed"
+        },
+        {
+          "value": "capitalize",
+          "label": "Title case"
+        }
+      ],
+      "default": "uppercase"
+    },
+    {
+      "type": "header",
+      "content": "Mobile typography and layout"
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_size",
+      "label": "Mobile heading font size",
+      "min": 18,
+      "max": 90,
+      "step": 1,
+      "unit": "px",
+      "default": 43
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_line_height",
+      "label": "Mobile heading line height",
+      "min": 80,
+      "max": 160,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_tracking",
+      "label": "Mobile heading spacing x0.1",
+      "min": -40,
+      "max": 50,
+      "step": 1,
+      "default": -10
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_gap",
+      "label": "Mobile gap below heading",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "mobile_eyebrow_size",
+      "label": "Mobile top text font size",
+      "min": 8,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "mobile_eyebrow_tracking",
+      "label": "Mobile top text spacing x0.1",
+      "min": -10,
+      "max": 60,
+      "step": 1,
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "mobile_eyebrow_gap",
+      "label": "Mobile gap below top text",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "mobile_body_size",
+      "label": "Mobile description font size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "mobile_body_line_height",
+      "label": "Mobile description line height",
+      "min": 100,
+      "max": 200,
+      "step": 5,
+      "unit": "%",
+      "default": 150
+    },
+    {
+      "type": "range",
+      "id": "mobile_body_tracking",
+      "label": "Mobile description spacing x0.1",
+      "min": -20,
+      "max": 40,
+      "step": 1,
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "mobile_body_gap",
+      "label": "Mobile gap below description",
+      "min": 0,
+      "max": 70,
+      "step": 1,
+      "unit": "px",
+      "default": 25
+    },
+    {
+      "type": "range",
+      "id": "mobile_content_width",
+      "label": "Mobile content max width",
+      "min": 200,
+      "max": 600,
+      "step": 10,
+      "unit": "px",
+      "default": 360
+    },
+    {
+      "type": "range",
+      "id": "mobile_content_left",
+      "label": "Mobile content horizontal position",
+      "min": 0,
+      "max": 80,
+      "step": 1,
+      "unit": "%",
+      "default": 5
+    },
+    {
+      "type": "range",
+      "id": "mobile_content_top",
+      "label": "Mobile content vertical position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 69
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding",
+      "label": "Mobile inner padding",
+      "min": 0,
+      "max": 70,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "mobile_text_align",
+      "label": "Mobile text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "range",
+      "id": "mobile_feature_columns",
+      "label": "Mobile feature columns",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "mobile_feature_gap",
+      "label": "Mobile feature column gap",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "mobile_content_gap",
+      "label": "Mobile icon to label gap",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "select",
+      "id": "mobile_feature_align",
+      "label": "Mobile feature alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "range",
+      "id": "mobile_icon_size",
+      "label": "Mobile icon size",
+      "min": 14,
+      "max": 70,
+      "step": 1,
+      "unit": "px",
+      "default": 31
+    },
+    {
+      "type": "range",
+      "id": "mobile_feature_text_size",
+      "label": "Mobile feature text size",
+      "min": 8,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "header",
+      "content": "Optional border lines"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_top_line",
+      "label": "Show top border line",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_bottom_line",
+      "label": "Show bottom border line",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_center_line",
+      "label": "Show central vertical line",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_show_center_line",
+      "label": "Show vertical line on mobile",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "center_line_position",
+      "label": "Vertical line position",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 50
+    },
+    {
+      "type": "color",
+      "id": "line_color",
+      "label": "Border line color",
+      "default": "#292929"
+    },
+    {
+      "type": "range",
+      "id": "line_width",
+      "label": "Border thickness",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 1
+    },
+    {
+      "type": "color",
+      "id": "gradient_color",
+      "label": "Gradient color",
+      "default": "#000000"
+    },
+    {
+      "type": "select",
+      "id": "image_layout",
+      "label": "Photo and text layout",
+      "options": [
+        {
+          "value": "background",
+          "label": "Photo behind text (position controls apply)"
+        },
+        {
+          "value": "split",
+          "label": "Separate photo and text / stack on mobile"
+        }
+      ],
+      "default": "background"
+    },
+    {
+      "type": "range",
+      "id": "photo_width",
+      "label": "Photo column width (separate layout)",
+      "min": 40,
+      "max": 65,
+      "step": 1,
+      "default": 56,
+      "unit": "%"
+    },
+    {
+      "type": "select",
+      "id": "image_fit",
+      "label": "Desktop image fit",
+      "options": [
+        {
+          "value": "cover",
+          "label": "Fill frame / crop"
+        },
+        {
+          "value": "contain",
+          "label": "Full image / no crop"
+        }
+      ],
+      "default": "cover"
+    },
+    {
+      "type": "select",
+      "id": "mobile_image_fit",
+      "label": "Mobile image fit",
+      "options": [
+        {
+          "value": "cover",
+          "label": "Fill frame / crop"
+        },
+        {
+          "value": "contain",
+          "label": "Full image / no crop"
+        }
+      ],
+      "default": "cover"
+    },
+    {
+      "type": "range",
+      "id": "mobile_photo_height",
+      "label": "Mobile photo height (separate layout)",
+      "min": 180,
+      "max": 600,
+      "step": 10,
+      "default": 320,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Section spacing and motion"
+    },
+    {
+      "type": "range",
+      "id": "section_spacing",
+      "label": "Space above and below section",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "default": 10,
+      "unit": "px"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_motion",
+      "label": "Enable subtle scroll reveal and hover accents",
+      "default": true,
+      "info": "Motion is disabled in the theme editor and when reduced motion is preferred."
+    },
+    {
+      "type": "range",
+      "id": "motion_duration",
+      "label": "Reveal duration",
+      "min": 300,
+      "max": 1000,
+      "step": 50,
+      "default": 650,
+      "unit": "ms"
+    },
+    {
+      "type": "range",
+      "id": "motion_distance",
+      "label": "Reveal travel distance",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "default": 16,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "motion_stagger",
+      "label": "Card / benefit reveal stagger",
+      "min": 0,
+      "max": 160,
+      "step": 10,
+      "default": 80,
+      "unit": "ms"
+    },
+    {
+      "type": "checkbox",
+      "id": "motion_mobile",
+      "label": "Enable scroll reveal on mobile",
+      "default": true,
+      "info": "Mobile movement is limited to 12px. Reduced-motion preference and theme-editor mode disable animation."
+    },
+    {
+      "type": "header",
+      "content": "Gradient enable and edge"
+    },
+    {
+      "type": "checkbox",
+      "id": "gradient_enabled",
+      "label": "Enable desktop gradient",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "mobile_gradient_enabled",
+      "label": "Enable mobile gradient",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "gradient_hard_edge",
+      "label": "Hard gradient edge (disable soft fade)",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Section font family and weight"
+    },
+    {
+      "type": "paragraph",
+      "content": "Defaults keep your current fonts and individual weight settings. Enable custom fonts to use the pickers. A weight override takes priority over existing weight settings in this section."
+    },
+    {
+      "type": "checkbox",
+      "id": "mfi_custom_fonts",
+      "label": "Use custom fonts in this section",
+      "default": false
+    },
+    {
+      "type": "font_picker",
+      "id": "mfi_heading_font",
+      "label": "Heading / card font family",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "font_picker",
+      "id": "mfi_body_font",
+      "label": "Body / labels / links font family",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "select",
+      "id": "mfi_heading_weight",
+      "label": "Main heading weight",
+      "options": [
+        {
+          "value": "current",
+          "label": "Keep current weight"
+        },
+        {
+          "value": "100",
+          "label": "100"
+        },
+        {
+          "value": "200",
+          "label": "200"
+        },
+        {
+          "value": "300",
+          "label": "300"
+        },
+        {
+          "value": "400",
+          "label": "400"
+        },
+        {
+          "value": "500",
+          "label": "500"
+        },
+        {
+          "value": "600",
+          "label": "600"
+        },
+        {
+          "value": "700",
+          "label": "700"
+        },
+        {
+          "value": "800",
+          "label": "800"
+        },
+        {
+          "value": "900",
+          "label": "900"
+        }
+      ],
+      "default": "current"
+    },
+    {
+      "type": "select",
+      "id": "mfi_card_weight",
+      "label": "Card / benefit title weight",
+      "options": [
+        {
+          "value": "current",
+          "label": "Keep current weight"
+        },
+        {
+          "value": "100",
+          "label": "100"
+        },
+        {
+          "value": "200",
+          "label": "200"
+        },
+        {
+          "value": "300",
+          "label": "300"
+        },
+        {
+          "value": "400",
+          "label": "400"
+        },
+        {
+          "value": "500",
+          "label": "500"
+        },
+        {
+          "value": "600",
+          "label": "600"
+        },
+        {
+          "value": "700",
+          "label": "700"
+        },
+        {
+          "value": "800",
+          "label": "800"
+        },
+        {
+          "value": "900",
+          "label": "900"
+        }
+      ],
+      "default": "current"
+    },
+    {
+      "type": "select",
+      "id": "mfi_body_weight",
+      "label": "Body text weight",
+      "options": [
+        {
+          "value": "current",
+          "label": "Keep current weight"
+        },
+        {
+          "value": "100",
+          "label": "100"
+        },
+        {
+          "value": "200",
+          "label": "200"
+        },
+        {
+          "value": "300",
+          "label": "300"
+        },
+        {
+          "value": "400",
+          "label": "400"
+        },
+        {
+          "value": "500",
+          "label": "500"
+        },
+        {
+          "value": "600",
+          "label": "600"
+        },
+        {
+          "value": "700",
+          "label": "700"
+        },
+        {
+          "value": "800",
+          "label": "800"
+        },
+        {
+          "value": "900",
+          "label": "900"
+        }
+      ],
+      "default": "current"
+    },
+    {
+      "type": "select",
+      "id": "mfi_label_weight",
+      "label": "Small label weight",
+      "options": [
+        {
+          "value": "current",
+          "label": "Keep current weight"
+        },
+        {
+          "value": "100",
+          "label": "100"
+        },
+        {
+          "value": "200",
+          "label": "200"
+        },
+        {
+          "value": "300",
+          "label": "300"
+        },
+        {
+          "value": "400",
+          "label": "400"
+        },
+        {
+          "value": "500",
+          "label": "500"
+        },
+        {
+          "value": "600",
+          "label": "600"
+        },
+        {
+          "value": "700",
+          "label": "700"
+        },
+        {
+          "value": "800",
+          "label": "800"
+        },
+        {
+          "value": "900",
+          "label": "900"
+        }
+      ],
+      "default": "current"
+    },
+    {
+      "type": "select",
+      "id": "mfi_button_weight",
+      "label": "Button / navigation link weight",
+      "options": [
+        {
+          "value": "current",
+          "label": "Keep current weight"
+        },
+        {
+          "value": "100",
+          "label": "100"
+        },
+        {
+          "value": "200",
+          "label": "200"
+        },
+        {
+          "value": "300",
+          "label": "300"
+        },
+        {
+          "value": "400",
+          "label": "400"
+        },
+        {
+          "value": "500",
+          "label": "500"
+        },
+        {
+          "value": "600",
+          "label": "600"
+        },
+        {
+          "value": "700",
+          "label": "700"
+        },
+        {
+          "value": "800",
+          "label": "800"
+        },
+        {
+          "value": "900",
+          "label": "900"
+        }
+      ],
+      "default": "current"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Icon feature",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_icon",
+          "label": "Show icon",
+          "default": true
+        },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Built-in icon",
+          "options": [
+            {
+              "value": "dumbbell",
+              "label": "Dumbbell"
+            },
+            {
+              "value": "brain",
+              "label": "Brain"
+            },
+            {
+              "value": "chart",
+              "label": "Progress chart"
+            },
+            {
+              "value": "bolt",
+              "label": "Lightning"
+            },
+            {
+              "value": "heart",
+              "label": "Heart"
+            },
+            {
+              "value": "star",
+              "label": "Star"
+            },
+            {
+              "value": "shield",
+              "label": "Shield"
+            },
+            {
+              "value": "check",
+              "label": "Check"
+            },
+            {
+              "value": "plus",
+              "label": "Plus"
+            }
+          ],
+          "default": "dumbbell"
+        },
+        {
+          "type": "image_picker",
+          "id": "icon_image",
+          "label": "Custom icon image (overrides built-in)"
+        },
+        {
+          "type": "richtext",
+          "id": "title",
+          "label": "Feature text",
+          "default": "<p>PHYSICAL STRENGTH</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "MFI Stronger You",
+      "blocks": [
+        {
+          "type": "feature",
+          "settings": {
+            "icon": "dumbbell",
+            "title": "<p>PHYSICAL STRENGTH</p>"
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "icon": "brain",
+            "title": "<p>MENTAL DISCIPLINE</p>"
+          }
+        },
+        {
+          "type": "feature",
+          "settings": {
+            "icon": "chart",
+            "title": "<p>LONG TERM PROGRESS</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

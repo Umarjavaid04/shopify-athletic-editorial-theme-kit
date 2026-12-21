@@ -1,0 +1,35 @@
+{{ 'mfi-storefront-pages.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign s = section.settings
+-%}
+<section class="mfi-sf" aria-labelledby="MfiLegalHeading-{{ section.id }}">
+  <div class="mfi-sf__inner mfi-sf-legal">
+    <p class="mfi-sf__eyebrow">{{ s.eyebrow | default: 'POLICIES' | escape }}</p>
+    <h1 id="MfiLegalHeading-{{ section.id }}" class="mfi-sf__title">{{ page.title | escape }}</h1>
+    <hr class="mfi-sf__rule" aria-hidden="true">
+    {% if s.intro != blank %}
+      <p class="mfi-sf__lead">{{ s.intro | escape }}</p>
+    {% endif %}
+    <div class="rte">
+      {{ page.content }}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "MFI Legal Page",
+  "tag": "section",
+  "class": "mfi-legal-host",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "POLICIES" },
+    {
+      "type": "textarea",
+      "id": "intro",
+      "label": "Optional intro",
+      "info": "Leave blank to show only the page body. Do not invent legal terms here."
+    }
+  ],
+  "presets": [{ "name": "MFI Legal Page" }]
+}
+{% endschema %}

@@ -1,0 +1,80 @@
+{% comment %}
+  Exact founder copy for /pages/our-story.
+  Override via section richtext settings when non-blank.
+{% endcomment %}
+{%- case part -%}
+  {%- when 'story' -%}
+    {%- if override != blank -%}
+      {{ override }}
+    {%- else -%}
+      <p>Made From Iron began with a simple idea: why should learning about fitness be so difficult?</p>
+      <p>When I first became interested in weightlifting and fitness, I found myself searching everywhere for answers. I looked through magazines, visited different websites, watched videos, and talked to people to learn how to perform exercises correctly, incorporate cardio, choose the right supplements, understand nutrition, and figure out which protein drinks and energy drinks to use and when.</p>
+      <p>There was so much information to learn, and it wasn't always easy to find clear answers in one place.</p>
+      <p>I started thinking, <em>Why not create one central location where people could find useful fitness information and guidance to help them get started and continue making progress?</em></p>
+      <p>That idea became Made From Iron.</p>
+      <p>What began as my own search for knowledge grew into a website dedicated to sharing fitness information, answering common questions, and helping people make more informed decisions about their health and fitness journeys.</p>
+      <p>Over the years, I continued learning, researching, reading fitness publications, exploring different websites, and talking with others who shared an interest in fitness. I also pursued professional education and became certified through the International Sports Sciences Association (ISSA) as a Certified Personal Trainer and a DNA-Based Fitness Coach.</p>
+      <p>As I gained knowledge and experience, I began sharing answers to the questions people commonly asked — questions about exercise, cardio, nutrition, supplements, and the many other things that come with living a fitness lifestyle.</p>
+      <p>That is what Made From Iron is all about: bringing useful information together in one place to help people learn, grow, and keep moving forward.</p>
+    {%- endif -%}
+
+  {%- when 'everyone' -%}
+    {%- if override != blank -%}
+      {{ override }}
+    {%- else -%}
+      <p>Whether you're just beginning your fitness journey, returning to the gym after years away, or someone who has spent years lifting weights and pushing your limits, there is always something new to learn.</p>
+      <p>Starting out can feel overwhelming. There are countless exercises, training methods, nutritional choices, supplements, and opinions about what works best. Our goal is to help make that journey easier to navigate by providing information that helps you better understand your options and find an approach that works for you.</p>
+      <p>You don't have to know everything on day one. You just have to be willing to start, learn, and keep going.</p>
+      <p>Every experienced lifter was once a beginner. Every accomplishment starts somewhere. And every step forward, no matter how small, is progress.</p>
+    {%- endif -%}
+
+  {%- when 'mental' -%}
+    {%- if override != blank -%}
+      {{ override }}
+    {%- else -%}
+      <p>One of the most important things I've come to appreciate about fitness is that its benefits go far beyond building muscle, losing weight, or improving physical appearance.</p>
+      <p class="mfi-about__emphasis">Fitness can help build a stronger mind just as it helps build a stronger body.</p>
+      <p>For many people, exercise becomes a place to clear their heads, release built-up stress, work through frustration, and find a sense of peace. Life can be difficult. We all face challenges, pressure, anxiety, disappointment, and moments when our minds feel overwhelmed.</p>
+      <p>Sometimes, stepping into the gym, going for a run, lifting weights at home, or simply getting outside and moving can give us a much-needed opportunity to focus on ourselves.</p>
+      <p>Think about what happens during a challenging workout. You're pushing through the fatigue. You're sweating. Your muscles are working. The weight feels heavy, and every repetition takes effort. Your mind may tell you that it's difficult, but you keep going.</p>
+      <p class="mfi-about__beat">Then you finish.</p>
+      <p>You complete the workout you set out to do. You accomplish something that required effort, determination, and discipline.</p>
+      <p class="mfi-about__emphasis">And in that moment, you have a reason to be proud of yourself.</p>
+      <p>It might not solve every problem waiting for you outside the gym, but you have done something positive for yourself. You've proven that you can set a goal, face a challenge, and work toward accomplishing it.</p>
+      <p>Over time, those small victories can help build confidence, resilience, and a stronger belief in what you're capable of achieving.</p>
+      <p>That's one of the things that makes fitness so powerful. It's not just about the weight on the bar or the number on the scale. It's about the person you are becoming through the process.</p>
+    {%- endif -%}
+
+  {%- when 'progress' -%}
+    {%- if override != blank -%}
+      {{ override }}
+    {%- else -%}
+      <p>At Made From Iron, we believe fitness is about more than competing with someone else. It's about challenging yourself to become a better version of who you were yesterday.</p>
+      <p>Your journey might look different from someone else's. Your goals, abilities, experience, and circumstances are your own. What matters is finding a way to move forward that works for you.</p>
+      <p>Some days, progress means lifting more weight. Other days, it means showing up when you don't feel motivated, finishing a workout when it gets difficult, or simply taking the first step toward a healthier lifestyle.</p>
+      <p>Every effort counts. Every lesson matters. And every accomplishment is something you can build upon.</p>
+      <p>You don't have to be the strongest person in the room. You don't have to have the perfect body. You don't have to be an expert.</p>
+      <p>You just have to be willing to start.</p>
+    {%- endif -%}
+
+  {%- when 'mission' -%}
+    {%- if override != blank -%}
+      {{ override }}
+    {%- else -%}
+      <p>The mission of Made From Iron is to make fitness information more accessible, help people better understand their options, and encourage them to take an active role in their own fitness journeys.</p>
+      <p>We want to help beginners find their footing, give experienced fitness enthusiasts useful information to explore, and remind everyone that fitness is about much more than physical appearance.</p>
+      <p>It's about knowledge. It's about discipline. It's about consistency. It's about building confidence, finding your own sense of accomplishment, and discovering what you're capable of when you refuse to give up on yourself.</p>
+      <p>We created Made From Iron because we know how many questions can come with getting started. We want to help make finding answers easier for the people who come after us.</p>
+      <p>Because the goal isn't simply to lift more weight.</p>
+      <p>It's to build a stronger body, develop a stronger mindset, and create a healthier, more fulfilling life.</p>
+    {%- endif -%}
+
+  {%- when 'welcome' -%}
+    {%- if override != blank -%}
+      {{ override }}
+    {%- else -%}
+      <p>Whether you're taking your very first step into fitness or continuing a journey you've been on for years, we're glad you're here.</p>
+      <p>Keep learning. Keep challenging yourself. Keep showing up.</p>
+      <p>Celebrate the small victories. Learn from the difficult days. And remember that every time you put in the effort to improve yourself, you're accomplishing something that matters.</p>
+    {%- endif -%}
+{%- endcase -%}

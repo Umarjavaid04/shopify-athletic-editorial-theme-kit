@@ -1,0 +1,272 @@
+/* Made From Iron — homepage final polish (index only)
+   Complements section settings; does not restyle hubs/PDP/footer. */
+
+:root {
+  --mfi-home-black: #111111;
+  --mfi-home-cream: #f5f3f0;
+  --mfi-home-white: #ffffff;
+  --mfi-home-red: #d83b3b;
+  --mfi-home-max: 1248px;
+}
+
+#MainContent {
+  --mfi-chrome-accent: var(--mfi-home-red);
+}
+
+/* Consistent horizontal rhythm for custom home sections */
+@media (max-width: 749px) {
+  #MainContent .shopify-section > :is(
+    .mfi-categories,
+    .mfi-story,
+    .mfi-products,
+    .mfi-stronger,
+    .ptop,
+    .mfi-approach,
+    .mfi-blog,
+    .iron-hero
+  ) {
+    --mfi-home-pad: 1.375rem;
+  }
+}
+
+/* Announcement bar — compact, premium */
+.announcement-bar-section .announcement-bar__message {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  padding-block: 0.55rem;
+}
+
+@media (max-width: 749px) {
+  .announcement-bar-section .announcement-bar__message {
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    padding-block: 0.45rem;
+  }
+}
+
+/* Hero — readable cinematic type without oversized display */
+#MainContent .iron-hero .iron-hero__heading,
+#MainContent .iron-hero h1 {
+  letter-spacing: -0.02em;
+}
+
+#MainContent .iron-hero .iron-hero__button,
+#MainContent .iron-hero a.button,
+#MainContent .iron-hero .iron-hero__cta a {
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  #MainContent .iron-hero .iron-hero__button:hover,
+  #MainContent .iron-hero a.button:hover {
+    transform: translateY(-1px);
+  }
+}
+
+/* Category pillars — distinct editorial strips */
+#MainContent .mfi-categories__card,
+#MainContent .mfi-categories .mfi-categories__item {
+  position: relative;
+}
+
+/* Contrast: bottom-weighted scrim via ::after (survives Dawn div:empty). */
+#MainContent .mfi-categories__media {
+  z-index: 0;
+  overflow: hidden;
+}
+
+#MainContent .mfi-categories__image {
+  height: 100% !important;
+  max-width: none !important;
+  width: 100%;
+  object-fit: cover;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#MainContent .mfi-categories__card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.84) 0%,
+    rgba(0, 0, 0, 0.72) 26%,
+    rgba(0, 0, 0, 0.45) 50%,
+    rgba(0, 0, 0, 0.18) 74%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
+#MainContent .mfi-categories__overlay {
+  display: block !important;
+  z-index: 2 !important;
+  opacity: 1 !important;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.82) 0%,
+    rgba(0, 0, 0, 0.7) 24%,
+    rgba(0, 0, 0, 0.42) 48%,
+    rgba(0, 0, 0, 0.18) 72%,
+    rgba(0, 0, 0, 0) 100%
+  ) !important;
+}
+
+#MainContent .mfi-categories__overlay[style*='display:none'] {
+  display: none !important;
+}
+
+#MainContent .mfi-categories__content {
+  position: relative;
+  z-index: 3;
+}
+
+#MainContent .mfi-categories__eyebrow,
+#MainContent .mfi-categories__heading,
+#MainContent .mfi-categories__description {
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+#MainContent .mfi-categories__link {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+/* Approach benefits — full-width solid black feature strip */
+#MainContent .mfi-approach .mfi-approach__benefits {
+  background: #111111 !important;
+  background-image: none !important;
+  color: #ffffff;
+  text-shadow: none;
+}
+
+#MainContent .mfi-approach .mfi-approach__benefit {
+  color: #ffffff;
+  text-shadow: none;
+}
+
+#MainContent .mfi-approach .mfi-approach__number {
+  color: #d83b3b !important;
+}
+
+#MainContent .mfi-approach .mfi-approach__benefit-title {
+  color: #ffffff !important;
+}
+
+#MainContent .mfi-approach .mfi-approach__benefit-description,
+#MainContent .mfi-approach .mfi-approach__benefit-description p {
+  color: #e0e0e0 !important;
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  #MainContent .mfi-categories__card:hover .mfi-categories__image,
+  #MainContent .mfi-categories a:hover .mfi-categories__image {
+    transform: scale(1.04);
+  }
+}
+
+#MainContent .mfi-categories__heading {
+  text-wrap: balance;
+}
+
+/* Featured article cards */
+#MainContent .mfi-blog__card {
+  transition: translate 0.22s ease, box-shadow 0.22s ease;
+}
+
+#MainContent .mfi-blog__media,
+#MainContent .mfi-blog__card img {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  #MainContent .mfi-blog__card:hover {
+    translate: 0 -3px;
+  }
+
+  #MainContent .mfi-blog__card:hover .mfi-blog__media img,
+  #MainContent .mfi-blog__card:hover img {
+    transform: scale(1.03);
+  }
+}
+
+#MainContent .mfi-blog__category,
+#MainContent .mfi-blog__meta {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Apparel product cards */
+#MainContent .mfi-products__card img,
+#MainContent .products-in-one img,
+#MainContent .mfi-pio__image {
+  transition: transform 0.45s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  #MainContent .mfi-products__card:hover img,
+  #MainContent .mfi-pio__card:hover .mfi-pio__image,
+  #MainContent .products-in-one a:hover img {
+    transform: scale(1.04);
+  }
+}
+
+/* Story / approach / community CTAs */
+#MainContent .mfi-story__button,
+#MainContent .mfi-approach__link,
+#MainContent .mfi-blog__cta,
+#MainContent .ptop__link,
+#MainContent .mfi-products__button {
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+
+#MainContent .mfi-story__button,
+#MainContent .mfi-approach a.button,
+#MainContent .mfi-products__button {
+  background: var(--mfi-home-red) !important;
+  border-color: var(--mfi-home-red) !important;
+}
+
+#MainContent .mfi-story__button:hover,
+#MainContent .mfi-approach a.button:hover,
+#MainContent .mfi-products__button:hover {
+  filter: brightness(0.92);
+}
+
+/* Popular topic cards */
+#MainContent .ptop__image {
+  transition: transform 0.45s ease;
+}
+
+/* Soft section seams — reduce disconnected feel without borders everywhere */
+#MainContent .shopify-section + .shopify-section {
+  scroll-margin-top: 1rem;
+}
+
+/* Prevent accidental horizontal overflow from home media */
+#MainContent {
+  overflow-x: clip;
+}
+
+#MainContent img,
+#MainContent video {
+  max-width: 100%;
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #MainContent .mfi-categories__image,
+  #MainContent .mfi-blog__card,
+  #MainContent .mfi-blog__media img,
+  #MainContent .ptop__image,
+  #MainContent .mfi-pio__image,
+  #MainContent .iron-hero .iron-hero__button {
+    transition: none !important;
+    transform: none !important;
+    translate: none !important;
+  }
+}

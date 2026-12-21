@@ -1,0 +1,13 @@
+{{ 'mfi-cart-brand.css' | asset_url | stylesheet_tag }}
+{% comment %} Brand chrome only — cart markup remains native Dawn cart sections. {% endcomment %}
+<div class="mfi-cart-brand" aria-hidden="true"></div>
+
+{% schema %}
+{
+  "name": "MFI Cart Brand",
+  "tag": "section",
+  "class": "mfi-cart-brand-host",
+  "settings": [],
+  "presets": [{ "name": "MFI Cart Brand" }]
+}
+{% endschema %}

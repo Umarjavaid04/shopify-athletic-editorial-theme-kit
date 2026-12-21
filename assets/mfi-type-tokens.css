@@ -1,0 +1,33 @@
+/*
+ * Made From Iron — typography tokens (restrained editorial)
+ * Dawn rem ≈ 10px. MFI pages use px clamps.
+ * Scoped to .mfi-* / chrome — not product/cart/checkout.
+ */
+
+:root {
+  --mfi-type-eyebrow: clamp(11px, 0.8vw, 12px);
+  --mfi-type-nav: clamp(13px, 0.95vw, 14px);
+  --mfi-type-button: clamp(13px, 0.95vw, 15px);
+
+  --mfi-type-excerpt: clamp(14px, 1vw, 15px);
+  --mfi-type-body: clamp(15px, 1.05vw, 17px);
+
+  --mfi-type-card: clamp(17px, 1.25vw, 21px);
+  --mfi-type-h3: clamp(19px, 1.6vw, 25px);
+  --mfi-type-h2: clamp(25px, 2.8vw, 36px);
+  --mfi-type-h1: clamp(34px, 4vw, 56px);
+  --mfi-type-h1-page: clamp(34px, 3.8vw, 52px);
+
+  --mfi-leading-tight: 1.02;
+  --mfi-leading-head: 1.12;
+  --mfi-leading-body: 1.65;
+  --mfi-leading-prose: 1.7;
+
+  --mfi-track-eyebrow: 0.14em;
+  --mfi-track-head: 0.015em;
+  --mfi-track-body: 0.005em;
+
+  --mfi-read-max: 800px;
+  --mfi-prose-max: 736px;
+  --mfi-section-max: 1216px;
+}

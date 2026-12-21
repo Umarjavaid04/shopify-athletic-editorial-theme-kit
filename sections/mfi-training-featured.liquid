@@ -1,0 +1,74 @@
+{%- liquid
+  assign s = section.settings
+  assign blog = blogs[s.blog]
+  assign heading = s.heading | default: 'FEATURED TRAINING'
+  assign featured_limit = s.featured_count | default: 3
+-%}
+
+<section
+  id="MfiTrainingFeatured-{{ section.id }}"
+  class="mfi-tr mfi-tr-featured"
+  aria-labelledby="MfiTrainingFeaturedHeading-{{ section.id }}"
+>
+  <div class="mfi-tr-featured__head" data-mfi-tr-reveal>
+    <p class="mfi-tr__eyebrow">{{ s.eyebrow | default: 'START HERE' | escape }}</p>
+    <h2 id="MfiTrainingFeaturedHeading-{{ section.id }}" class="mfi-tr__title">{{ heading | escape }}</h2>
+  </div>
+
+  {%- if blog != blank and blog.articles_count > 0 -%}
+    <div class="mfi-tr-featured__grid">
+      {%- for article in blog.articles limit: featured_limit -%}
+        <a class="mfi-tr-featured__item" href="{{ article.url }}" data-mfi-tr-reveal>
+          <p class="mfi-tr-featured__label">Article</p>
+          <h3 class="mfi-tr-featured__title">{{ article.title | escape }}</h3>
+          {%- if article.excerpt != blank -%}
+            <p class="mfi-tr-featured__excerpt">{{ article.excerpt | strip_html | truncate: 140 | escape }}</p>
+          {%- elsif article.content != blank -%}
+            <p class="mfi-tr-featured__excerpt">{{ article.content | strip_html | truncate: 140 | escape }}</p>
+          {%- endif -%}
+          <p class="mfi-tr-featured__cta">Read article</p>
+        </a>
+      {%- endfor -%}
+    </div>
+  {%- else -%}
+    <p class="mfi-tr-library__empty">Training articles will appear here once published.</p>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "MFI | Training Featured",
+  "tag": "section",
+  "class": "mfi-tr-featured-host",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "START HERE"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "FEATURED TRAINING"
+    },
+    {
+      "type": "blog",
+      "id": "blog",
+      "label": "Training blog",
+      "info": "Select the Training blog."
+    },
+    {
+      "type": "range",
+      "id": "featured_count",
+      "label": "Featured articles",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 3
+    }
+  ],
+  "presets": [{ "name": "MFI | Training Featured" }]
+}
+{% endschema %}

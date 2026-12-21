@@ -1,0 +1,44 @@
+{{ 'mfi-legal-page.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign s = section.settings
+  assign contact_url = s.contact_url | default: pages.contact.url | default: '/pages/contact'
+-%}
+
+<section class="mfi-lg mfi-lg-close" aria-labelledby="MfiLegalClose-{{ section.id }}">
+  <div class="mfi-lg-close__inner">
+    <div>
+      <p class="mfi-lg__eyebrow">{{ s.eyebrow | default: "WE'RE HERE TO HELP" | escape }}</p>
+      <h2 id="MfiLegalClose-{{ section.id }}" class="mfi-lg-close__title">
+        {{ s.heading | default: 'STILL HAVE QUESTIONS?' | escape }}
+      </h2>
+      {%- if s.text != blank -%}
+        <p class="mfi-lg-close__text">{{ s.text | escape }}</p>
+      {%- endif -%}
+    </div>
+    {%- if s.button_label != blank and contact_url != blank -%}
+      <a class="mfi-lg-close__btn" href="{{ contact_url }}">{{ s.button_label | escape }}</a>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "MFI Legal Close",
+  "tag": "section",
+  "class": "mfi-legal-close-host",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "WE'RE HERE TO HELP" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "STILL HAVE QUESTIONS?" },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "Supporting text",
+      "default": "Reach out to the Made From Iron team for assistance."
+    },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "CONTACT US" },
+    { "type": "url", "id": "contact_url", "label": "Contact URL" }
+  ],
+  "presets": [{ "name": "MFI Legal Close" }]
+}
+{% endschema %}

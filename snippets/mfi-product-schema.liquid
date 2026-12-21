@@ -1,0 +1,49 @@
+{% comment %}
+  Product JSON-LD from live Shopify product data only.
+  Skips invented ratings/reviews. Uses AggregateOffer from actual variant prices.
+{% endcomment %}
+{%- if product != blank -%}
+  {%- liquid
+    assign schema_currency = cart.currency.iso_code | default: shop.currency
+    assign schema_low = product.price_min | money_without_currency | strip_html
+    assign schema_high = product.price_max | money_without_currency | strip_html
+    if product.available
+      assign schema_availability = 'https://schema.org/InStock'
+    else
+      assign schema_availability = 'https://schema.org/OutOfStock'
+    endif
+    assign schema_description = product.description | strip_html | truncate: 5000
+    if schema_description == blank
+      assign schema_description = product.title
+    endif
+  -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org/",
+      "@type": "Product",
+      "name": {{ product.title | json }},
+      "url": {{ request.origin | append: product.url | json }},
+      "description": {{ schema_description | json }},
+      "brand": {
+        "@type": "Brand",
+        "name": {{ shop.name | json }}
+      },
+      {%- if product.featured_media -%}
+        "image": [
+          {%- for media in product.media limit: 8 -%}
+            {{ media | image_url: width: 1200 | prepend: 'https:' | json }}{% unless forloop.last %},{% endunless %}
+          {%- endfor -%}
+        ],
+      {%- endif -%}
+      "offers": {
+        "@type": "AggregateOffer",
+        "url": {{ request.origin | append: product.url | json }},
+        "priceCurrency": {{ schema_currency | json }},
+        "lowPrice": {{ schema_low | json }},
+        "highPrice": {{ schema_high | json }},
+        "offerCount": {{ product.variants.size | json }},
+        "availability": {{ schema_availability | json }}
+      }
+    }
+  </script>
+{%- endif -%}

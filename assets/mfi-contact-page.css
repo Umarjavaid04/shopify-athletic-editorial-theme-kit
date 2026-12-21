@@ -1,0 +1,246 @@
+/* Made From Iron — Premium contact page */
+
+.mfi-ct {
+  --mfi-ct-black: #111111;
+  --mfi-ct-cream: #f5f3f0;
+  --mfi-ct-sand: #ebe7e1;
+  --mfi-ct-red: #d83b3b;
+  --mfi-ct-muted: rgba(17, 17, 17, 0.72);
+  --mfi-ct-muted-inv: rgba(245, 243, 240, 0.78);
+  --mfi-ct-rule: rgba(17, 17, 17, 0.12);
+  --mfi-ct-max: var(--mfi-section-max, 76rem);
+  box-sizing: border-box;
+  width: 100%;
+  font-family: inherit;
+}
+
+.mfi-ct *,
+.mfi-ct *::before,
+.mfi-ct *::after {
+  box-sizing: border-box;
+}
+
+.mfi-ct__eyebrow {
+  margin: 0 0 0.9rem;
+  font-size: var(--mfi-type-eyebrow, clamp(11px, 0.8vw, 12px));
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mfi-ct-red);
+}
+
+.mfi-ct__title {
+  margin: 0 0 1.1rem;
+  font-size: var(--mfi-type-h1, clamp(34px, 4vw, 56px));
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.mfi-ct__lead {
+  margin: 0;
+  max-width: 36rem;
+  font-size: var(--mfi-type-body, clamp(15px, 1.05vw, 17px));
+  line-height: 1.65;
+}
+
+.mfi-ct__rule {
+  width: 3.25rem;
+  height: 3px;
+  margin: 0 0 1.35rem;
+  background: var(--mfi-ct-red);
+  border: 0;
+}
+
+.mfi-ct-hero {
+  background: var(--mfi-ct-black);
+  color: var(--mfi-ct-cream);
+  padding: clamp(3.5rem, 8vw, 5.5rem) clamp(1.15rem, 4vw, 3rem);
+  position: relative;
+}
+
+.mfi-ct-hero__accent {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--mfi-ct-red);
+}
+
+.mfi-ct-hero__inner {
+  max-width: var(--mfi-ct-max);
+  margin: 0 auto;
+  position: relative;
+}
+
+.mfi-ct-hero .mfi-ct__lead {
+  color: var(--mfi-ct-muted-inv);
+}
+
+.mfi-ct-panel {
+  background: var(--mfi-ct-cream);
+  color: var(--mfi-ct-black);
+  padding: clamp(2.5rem, 5vw, 4.25rem) clamp(1.15rem, 4vw, 3rem) clamp(3.5rem, 7vw, 5.5rem);
+}
+
+.mfi-ct-panel__inner {
+  max-width: var(--mfi-ct-max);
+  margin: 0 auto;
+  display: grid;
+  gap: clamp(2rem, 4vw, 3.5rem);
+}
+
+@media (min-width: 900px) {
+  .mfi-ct-panel__inner {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    align-items: start;
+  }
+}
+
+.mfi-ct-aside {
+  padding-top: 0.25rem;
+}
+
+.mfi-ct-aside .mfi-ct__lead {
+  color: var(--mfi-ct-muted);
+  margin-bottom: 1.5rem;
+}
+
+.mfi-ct-meta {
+  border-top: 1px solid var(--mfi-ct-rule);
+  padding-top: 1.25rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.mfi-ct-meta__label {
+  margin: 0 0 0.35rem;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mfi-ct-red);
+}
+
+.mfi-ct-meta__value {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.mfi-ct-meta a {
+  color: var(--mfi-ct-black);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(216, 59, 59, 0.45);
+}
+
+.mfi-ct-meta a:hover {
+  color: var(--mfi-ct-red);
+}
+
+.mfi-ct-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem 1.25rem;
+  margin-top: 1.5rem;
+}
+
+.mfi-ct-links a {
+  color: var(--mfi-ct-red);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mfi-ct-links a:hover {
+  text-decoration: underline;
+}
+
+.mfi-ct-form {
+  background: #fff;
+  border: 1px solid var(--mfi-ct-rule);
+  padding: clamp(1.35rem, 3vw, 2rem);
+}
+
+.mfi-ct-form__title {
+  margin: 0 0 1.25rem;
+  font-size: var(--mfi-type-h3, clamp(19px, 1.6vw, 25px));
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.mfi-ct-field {
+  margin-bottom: 1.1rem;
+}
+
+.mfi-ct-field label {
+  display: block;
+  margin: 0 0 0.45rem;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.mfi-ct-field input,
+.mfi-ct-field textarea {
+  width: 100%;
+  border: 1px solid var(--mfi-ct-rule);
+  background: var(--mfi-ct-cream);
+  color: var(--mfi-ct-black);
+  padding: 0.9rem 1rem;
+  font-size: 15px;
+  line-height: 1.4;
+  border-radius: 0;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.mfi-ct-field input:focus,
+.mfi-ct-field textarea:focus {
+  outline: none;
+  border-color: var(--mfi-ct-black);
+  background: #fff;
+}
+
+.mfi-ct-field textarea {
+  min-height: 160px;
+  resize: vertical;
+}
+
+.mfi-ct-submit {
+  appearance: none;
+  border: 0;
+  min-height: 50px;
+  padding: 0 1.5rem;
+  background: var(--mfi-ct-black);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.mfi-ct-submit:hover {
+  background: var(--mfi-ct-red);
+}
+
+.mfi-ct-status {
+  margin: 0 0 1rem;
+  padding: 0.85rem 1rem;
+  font-size: 14px;
+  line-height: 1.5;
+  border-left: 3px solid var(--mfi-ct-red);
+  background: #fff4f4;
+}
+
+.mfi-ct-status--ok {
+  border-left-color: #1f7a3f;
+  background: #eef8f1;
+}

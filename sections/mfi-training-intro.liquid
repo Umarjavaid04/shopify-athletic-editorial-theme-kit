@@ -1,0 +1,50 @@
+{%- liquid
+  assign s = section.settings
+  assign heading = s.heading | default: 'KNOWLEDGE BUILDS STRENGTH.'
+-%}
+
+<section
+  id="MfiTrainingIntro-{{ section.id }}"
+  class="mfi-tr mfi-tr-intro"
+  aria-labelledby="MfiTrainingIntroHeading-{{ section.id }}"
+>
+  <div class="mfi-tr-intro__inner" data-mfi-tr-reveal>
+    <hr class="mfi-tr__rule" aria-hidden="true">
+    <h2 id="MfiTrainingIntroHeading-{{ section.id }}" class="mfi-tr__title">{{ heading | escape }}</h2>
+    <div class="mfi-tr__body">
+      {%- if s.body != blank -%}
+        {{ s.body }}
+      {%- else -%}
+        <p>
+          Training is more than sets and reps. Made From Iron publishes practical education so you can train with clearer intent—bodypart focus, safer lifting habits, and the fundamentals that support long-term progress.
+        </p>
+        <p>
+          Explore the library below for Chris Dellutri’s training articles, written for lifters who want durable strength, not shortcuts.
+        </p>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "MFI | Training Intro",
+  "tag": "section",
+  "class": "mfi-tr-intro-host",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "KNOWLEDGE BUILDS STRENGTH."
+    },
+    {
+      "type": "richtext",
+      "id": "body",
+      "label": "Body",
+      "default": "<p>Training is more than sets and reps. Made From Iron publishes practical education so you can train with clearer intent—bodypart focus, safer lifting habits, and the fundamentals that support long-term progress.</p><p>Explore the library below for Chris Dellutri’s training articles, written for lifters who want durable strength, not shortcuts.</p>"
+    }
+  ],
+  "presets": [{ "name": "MFI | Training Intro" }]
+}
+{% endschema %}

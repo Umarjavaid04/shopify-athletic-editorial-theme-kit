@@ -1,0 +1,639 @@
+{% comment %}
+  MFI Collection Header Section
+  Fully dynamic Shopify OS 2.0 Collection Header with dynamic breadcrumbs, collection title,
+  accent bar, real collection description, and dynamic category tabs (via Menu, Collection List, or Blocks).
+{% endcomment %}
+
+{% liquid
+  assign s = section.settings
+  assign accent_color = s.accent_color | default: '#ce3635'
+  assign title_tag = s.heading_tag | default: 'h1'
+
+  assign header_title = collection.title
+  if s.heading_override != blank
+    assign header_title = s.heading_override
+  endif
+
+  assign header_desc = collection.description
+  if header_desc == blank and s.description_fallback != blank
+    assign header_desc = s.description_fallback
+  endif
+%}
+
+<section
+  id="MfiCollectionHeader-{{ section.id }}"
+  class="mfi-col-header-section"
+  style="
+    --mfi-ch-bg: {{ s.bg_color | default: '#f9f8f6' }};
+    --mfi-ch-text: {{ s.text_color | default: '#111111' }};
+    --mfi-ch-accent: {{ accent_color }};
+    --mfi-ch-muted: {{ s.muted_color | default: '#555555' }};
+    --mfi-ch-border: {{ s.border_color | default: '#e5e2dc' }};
+    --mfi-ch-pt: {{ s.padding_top | default: 28 }}px;
+    --mfi-ch-pb: {{ s.padding_bottom | default: 0 }}px;
+    --mfi-ch-pt-m: {{ s.mobile_padding_top | default: 20 }}px;
+    --mfi-ch-pb-m: {{ s.mobile_padding_bottom | default: 0 }}px;
+    --mfi-ch-max-w: {{ s.max_width | default: 1360 }}px;
+    --mfi-ch-title-size: {{ s.heading_size_desktop | default: 46 }}px;
+    --mfi-ch-title-size-m: {{ s.heading_size_mobile | default: 30 }}px;
+    --mfi-ch-desc-size: {{ s.body_text_size | default: 14 }}px;
+  "
+>
+  <div class="mfi-ch-container">
+    {% comment %} BREADCRUMBS {% endcomment %}
+    {% if s.show_breadcrumbs %}
+      <nav class="mfi-ch-breadcrumbs" aria-label="Breadcrumb">
+        <a href="{{ s.breadcrumb_1_link | default: routes.root_url }}">{{ s.breadcrumb_1_text | default: 'HOME' }}</a>
+        {% if s.show_parent_breadcrumb %}
+          <span class="mfi-ch-bc-sep">/</span>
+          <a href="{{ s.breadcrumb_2_link | default: routes.all_products_collection_url }}">{{ s.breadcrumb_2_text | default: 'APPAREL' }}</a>
+        {% endif %}
+        <span class="mfi-ch-bc-sep">/</span>
+        <span class="mfi-ch-bc-current">
+          {{ collection.title | upcase }}
+        </span>
+      </nav>
+    {% endif %}
+
+    {% comment %} TITLE & ACCENT BAR {% endcomment %}
+    <div class="mfi-ch-title-wrap">
+      <{{ title_tag }} class="mfi-ch-title">
+        {{ header_title }}
+      </{{ title_tag }}>
+
+      {% if s.show_accent_bar %}
+        <div class="mfi-ch-accent-bar" aria-hidden="true"></div>
+      {% endif %}
+    </div>
+
+    {% comment %} DESCRIPTION {% endcomment %}
+    {% if s.show_description and header_desc != blank %}
+      <div class="mfi-ch-desc rte">
+        <p>{{ header_desc | strip_html }}</p>
+      </div>
+    {% endif %}
+
+    {% comment %} CATEGORY TABS {% endcomment %}
+    {% if s.show_tabs %}
+      <div class="mfi-ch-tabs-wrapper">
+        <nav class="mfi-ch-tabs" role="tablist" aria-label="Categories">
+          {% comment %} Mode 1: Selected Navigation Menu {% endcomment %}
+          {% if s.tab_menu != blank and linklists[s.tab_menu].links.size > 0 %}
+            {% for link in linklists[s.tab_menu].links %}
+              {% liquid
+                assign is_link_active = false
+                if link.active or link.url == collection.url or link.url == request.path
+                  assign is_link_active = true
+                endif
+              %}
+              <a
+                href="{{ link.url }}"
+                class="mfi-ch-tab{% if is_link_active %} is-active{% endif %}"
+                role="tab"
+                aria-selected="{% if is_link_active %}true{% else %}false{% endif %}"
+              >
+                <span>{{ link.title | upcase }}</span>
+              </a>
+            {% endfor %}
+
+          {% comment %} Mode 2: Selected Collection List {% endcomment %}
+          {% elsif s.collection_list != blank and s.collection_list.count > 0 %}
+            {% if s.show_all_tab %}
+              {% liquid
+                assign is_all_active = false
+                if collection.handle == 'all' or collection.url == routes.all_products_collection_url
+                  assign is_all_active = true
+                endif
+              %}
+              <a
+                href="{{ routes.all_products_collection_url }}"
+                class="mfi-ch-tab{% if is_all_active %} is-active{% endif %}"
+                role="tab"
+                aria-selected="{% if is_all_active %}true{% else %}false{% endif %}"
+              >
+                <span>{{ s.all_tab_label | default: 'ALL PRODUCTS' }}</span>
+              </a>
+            {% endif %}
+
+            {% for col in s.collection_list %}
+              {% liquid
+                assign is_col_active = false
+                if collection.id == col.id or collection.handle == col.handle
+                  assign is_col_active = true
+                endif
+              %}
+              <a
+                href="{{ col.url }}"
+                class="mfi-ch-tab{% if is_col_active %} is-active{% endif %}"
+                role="tab"
+                aria-selected="{% if is_col_active %}true{% else %}false{% endif %}"
+              >
+                <span>{{ col.title | upcase }}</span>
+              </a>
+            {% endfor %}
+
+          {% comment %} Mode 3: Custom Blocks {% endcomment %}
+          {% elsif section.blocks.size > 0 %}
+            {% for block in section.blocks %}
+              {% if block.type == 'category_tab' %}
+                {% liquid
+                  assign tab_url = block.settings.collection.url | default: block.settings.link
+                  assign tab_title = block.settings.title
+                  if tab_title == blank and block.settings.collection != blank
+                    assign tab_title = block.settings.collection.title
+                  endif
+
+                  assign is_tab_active = block.settings.is_active
+                  if block.settings.collection != blank and collection.id == block.settings.collection.id
+                    assign is_tab_active = true
+                  elsif tab_url != blank and request.path == tab_url
+                    assign is_tab_active = true
+                  endif
+                %}
+                {% if tab_url != blank and tab_title != blank %}
+                <a
+                  href="{{ tab_url }}"
+                  class="mfi-ch-tab{% if is_tab_active %} is-active{% endif %}"
+                  role="tab"
+                  aria-selected="{% if is_tab_active %}true{% else %}false{% endif %}"
+                  {{ block.shopify_attributes }}
+                >
+                  <span>{{ tab_title | upcase }}</span>
+                </a>
+                {% endif %}
+              {% endif %}
+            {% endfor %}
+
+          {% comment %} Mode 4: Automatic Store Collections Fallback {% endcomment %}
+          {% else %}
+            {% liquid
+              assign is_all = false
+              if collection.handle == 'all' or collection.url == routes.all_products_collection_url or request.path contains '/collections/all'
+                assign is_all = true
+              endif
+            %}
+            <a
+              href="{{ routes.all_products_collection_url }}"
+              class="mfi-ch-tab{% if is_all %} is-active{% endif %}"
+              role="tab"
+              aria-selected="{% if is_all %}true{% else %}false{% endif %}"
+            >
+              <span>{{ s.all_tab_label | default: 'ALL PRODUCTS' }}</span>
+            </a>
+            {% for col in collections limit: 6 %}
+              {% unless col.handle == 'frontpage' or col.handle == 'all' %}
+                {% liquid
+                  assign is_cur = false
+                  if collection.id == col.id or collection.handle == col.handle
+                    assign is_cur = true
+                  endif
+                %}
+                <a
+                  href="{{ col.url }}"
+                  class="mfi-ch-tab{% if is_cur %} is-active{% endif %}"
+                  role="tab"
+                  aria-selected="{% if is_cur %}true{% else %}false{% endif %}"
+                >
+                  <span>{{ col.title | upcase }}</span>
+                </a>
+              {% endunless %}
+            {% endfor %}
+          {% endif %}
+        </nav>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<style>
+  #MfiCollectionHeader-{{ section.id }} {
+    background-color: var(--mfi-ch-bg);
+    color: var(--mfi-ch-text);
+    padding-top: var(--mfi-ch-pt);
+    padding-bottom: var(--mfi-ch-pb);
+    border-bottom: 1px solid var(--mfi-ch-border);
+  }
+  .mfi-ch-container {
+    max-width: var(--mfi-ch-max-w);
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+  .mfi-ch-breadcrumbs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mfi-ch-muted);
+    margin-bottom: 16px;
+  }
+  .mfi-ch-breadcrumbs a {
+    color: var(--mfi-ch-muted);
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+  .mfi-ch-breadcrumbs a:hover {
+    color: var(--mfi-ch-text);
+  }
+  .mfi-ch-bc-sep {
+    color: #b5b2aa;
+  }
+  .mfi-ch-bc-current {
+    color: var(--mfi-ch-accent);
+    font-weight: 850;
+  }
+
+  .mfi-ch-title-wrap {
+    margin-bottom: 8px;
+  }
+  .mfi-ch-title {
+    font-size: var(--mfi-ch-title-size);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    margin: 0;
+    color: var(--mfi-ch-text);
+    font-family: inherit;
+  }
+  .mfi-ch-accent-bar {
+    width: {{ s.accent_bar_width | default: 36 }}px;
+    height: {{ s.accent_bar_height | default: 3 }}px;
+    background-color: var(--mfi-ch-accent);
+    margin-top: 10px;
+  }
+
+  .mfi-ch-desc {
+    max-width: 720px;
+    margin-top: 14px;
+    margin-bottom: 24px;
+    font-size: var(--mfi-ch-desc-size);
+    line-height: 1.55;
+    color: var(--mfi-ch-muted);
+    font-weight: 500;
+  }
+  .mfi-ch-desc p {
+    margin: 0;
+  }
+
+  /* Category Tabs */
+  .mfi-ch-tabs-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin-top: 8px;
+  }
+  .mfi-ch-tabs-wrapper::-webkit-scrollbar {
+    display: none;
+  }
+  .mfi-ch-tabs {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    white-space: nowrap;
+    padding-bottom: 0;
+  }
+  .mfi-ch-tab {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 0 14px;
+    font-size: 12px;
+    font-weight: 850;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mfi-ch-text);
+    text-decoration: none;
+    position: relative;
+    transition: color 0.15s ease;
+  }
+  .mfi-ch-tab:hover {
+    color: var(--mfi-ch-accent);
+  }
+  .mfi-ch-tab.is-active {
+    color: var(--mfi-ch-text);
+  }
+  .mfi-ch-tab.is-active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background-color: var(--mfi-ch-accent);
+  }
+
+  @media (max-width: 899px) {
+    #MfiCollectionHeader-{{ section.id }} {
+      padding-top: var(--mfi-ch-pt-m);
+      padding-bottom: var(--mfi-ch-pb-m);
+    }
+    .mfi-ch-container {
+      padding: 0 18px;
+    }
+    .mfi-ch-title {
+      font-size: var(--mfi-ch-title-size-m);
+    }
+    .mfi-ch-tabs {
+      gap: 20px;
+    }
+    .mfi-ch-tab {
+      font-size: 11px;
+      padding: 8px 0 12px;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "MFI Collection Header",
+  "tag": "section",
+  "class": "section-mfi-collection-header",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Breadcrumbs"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_breadcrumbs",
+      "label": "Show Breadcrumbs",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "breadcrumb_1_text",
+      "label": "Home Label",
+      "default": "HOME"
+    },
+    {
+      "type": "url",
+      "id": "breadcrumb_1_link",
+      "label": "Home Link"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_parent_breadcrumb",
+      "label": "Show Parent Breadcrumb",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "breadcrumb_2_text",
+      "label": "Parent Label",
+      "default": "APPAREL"
+    },
+    {
+      "type": "url",
+      "id": "breadcrumb_2_link",
+      "label": "Parent Link"
+    },
+    {
+      "type": "header",
+      "content": "Heading & Description"
+    },
+    {
+      "type": "text",
+      "id": "heading_override",
+      "label": "Custom Heading Override",
+      "info": "Leave blank to automatically use the current collection's real title."
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading HTML Tag",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" },
+        { "value": "div", "label": "DIV" }
+      ],
+      "default": "h1"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_accent_bar",
+      "label": "Show Red Accent Bar Under Title",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "accent_bar_width",
+      "label": "Accent Bar Width (px)",
+      "min": 16,
+      "max": 80,
+      "step": 2,
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "accent_bar_height",
+      "label": "Accent Bar Height (px)",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "checkbox",
+      "id": "show_description",
+      "label": "Show Description",
+      "default": true
+    },
+    {
+      "type": "textarea",
+      "id": "description_fallback",
+      "label": "Description Fallback",
+      "info": "Displays if the current collection has no description in Shopify Admin."
+    },
+    {
+      "type": "header",
+      "content": "Category Navigation Tabs"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tabs",
+      "label": "Show Category Tabs",
+      "default": true
+    },
+    {
+      "type": "link_list",
+      "id": "tab_menu",
+      "label": "Category Navigation Menu",
+      "info": "Select a menu created in Online Store -> Navigation (e.g. Apparel Menu)."
+    },
+    {
+      "type": "collection_list",
+      "id": "collection_list",
+      "label": "Or Select Collections for Tabs",
+      "info": "Pick the collections you want to display in the category tabs bar."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_all_tab",
+      "label": "Include 'All Products' Tab",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "all_tab_label",
+      "label": "'All Products' Tab Label",
+      "default": "ALL PRODUCTS"
+    },
+    {
+      "type": "header",
+      "content": "Typography & Colors"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#f9f8f6"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent Red Color",
+      "default": "#ce3635"
+    },
+    {
+      "type": "color",
+      "id": "muted_color",
+      "label": "Muted / Subtitle Color",
+      "default": "#555555"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Bottom Border Color",
+      "default": "#e5e2dc"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_desktop",
+      "min": 24,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "label": "Heading Size Desktop",
+      "default": 46
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "min": 20,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Heading Size Mobile",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "body_text_size",
+      "min": 12,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "label": "Description Text Size",
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "Section Spacing"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "min": 1000,
+      "max": 1600,
+      "step": 20,
+      "unit": "px",
+      "label": "Max Container Width",
+      "default": 1360
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 10,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding Top Desktop",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding Bottom Desktop",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "min": 10,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding Top Mobile",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Padding Bottom Mobile",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "category_tab",
+      "name": "Custom Category Tab",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Collection"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Tab Title Override",
+          "info": "Leave blank to use collection title."
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Custom Link (if no collection selected)"
+        },
+        {
+          "type": "checkbox",
+          "id": "is_active",
+          "label": "Force Active Tab",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "MFI Collection Header"
+    }
+  ]
+}
+{% endschema %}

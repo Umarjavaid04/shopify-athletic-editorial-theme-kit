@@ -1,0 +1,50 @@
+{%- liquid
+  assign s = section.settings
+  assign heading = s.heading | default: 'UNDERSTAND THE WHY BEHIND THE WORK.'
+-%}
+
+<section
+  id="MfiEducationIntro-{{ section.id }}"
+  class="mfi-ed mfi-ed-intro"
+  aria-labelledby="MfiEducationIntroHeading-{{ section.id }}"
+>
+  <div class="mfi-ed-intro__inner" data-mfi-ed-reveal>
+    <hr class="mfi-ed__rule" aria-hidden="true">
+    <h2 id="MfiEducationIntroHeading-{{ section.id }}" class="mfi-ed__title">{{ heading | escape }}</h2>
+    <div class="mfi-ed__body">
+      {%- if s.body != blank -%}
+        {{ s.body }}
+      {%- else -%}
+        <p>
+          Training without understanding is noise. Made From Iron Education gathers practical ideas—gym habits, mindset, and classic lessons—so you can train with clearer intent and carry better judgment into every session.
+        </p>
+        <p>
+          These articles come from Chris Dellutri’s original Made From Iron writing: straightforward, experience-based, and built for lifters who want usable knowledge—not hype.
+        </p>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "MFI Ed Intro",
+  "tag": "section",
+  "class": "mfi-ed-intro-host",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "UNDERSTAND THE WHY BEHIND THE WORK."
+    },
+    {
+      "type": "richtext",
+      "id": "body",
+      "label": "Body",
+      "default": "<p>Training without understanding is noise. Made From Iron Education gathers practical ideas—gym habits, mindset, and classic lessons—so you can train with clearer intent and carry better judgment into every session.</p><p>These articles come from Chris Dellutri’s original Made From Iron writing: straightforward, experience-based, and built for lifters who want usable knowledge—not hype.</p>"
+    }
+  ],
+  "presets": [{ "name": "MFI Ed Intro" }]
+}
+{% endschema %}

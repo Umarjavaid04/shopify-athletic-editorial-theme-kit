@@ -1,0 +1,100 @@
+{{ 'mfi-reference-tables.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'mfi-reference-tables.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign initial = section.settings.initial_category | default: 'meat-eggs-seafood'
+  assign json_url = 'mfi-nutrition-reference-data.json' | asset_url
+-%}
+
+<section
+  id="MfiNutritionRef-{{ section.id }}"
+  class="mfi-ref mfi-ref--nutrition"
+  data-mfi-nutrition-ref
+  data-json-url="{{ json_url | escape }}"
+  data-initial-category="{{ initial | escape }}"
+  aria-label="Nutrition food reference tables"
+>
+  <div class="mfi-ref__wrap">
+    <p class="mfi-ref__eyebrow">{{ section.settings.eyebrow | default: 'FOOD REFERENCE' | escape }}</p>
+    <h1 class="mfi-ref__title">{{ section.settings.heading | default: 'NUTRITION TABLES' | escape }}</h1>
+    {%- if section.settings.lede != blank -%}
+      <p class="mfi-ref__lede">{{ section.settings.lede | escape }}</p>
+    {%- endif -%}
+
+    <div class="mfi-ref__toolbar">
+      <div class="mfi-ref__cats" data-ref-cats role="toolbar" aria-label="Nutrition categories"></div>
+      <div class="mfi-ref__search">
+        <label for="MfiNutSearch-{{ section.id }}">Search foods</label>
+        <input
+          id="MfiNutSearch-{{ section.id }}"
+          type="search"
+          data-ref-search
+          placeholder="Search food or serving…"
+          autocomplete="off"
+        >
+      </div>
+    </div>
+
+    <div class="mfi-ref__meta-row">
+      <p class="mfi-ref__count" data-ref-count>Loading reference data…</p>
+    </div>
+
+    <div data-ref-panels></div>
+    <p class="mfi-ref__empty" data-ref-empty>No foods match your search in this category.</p>
+
+    <div class="mfi-ref__attrib" data-ref-attrib>
+      <p class="mfi-ref__source">
+        Source:
+        <a
+          href="https://www.ars.usda.gov/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >USDA National Nutrient Database for Standard Reference</a>
+        (historical reference).
+      </p>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "MFI Nutrition Reference",
+  "tag": "section",
+  "class": "mfi-nutrition-reference-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "FOOD REFERENCE"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "NUTRITION TABLES"
+    },
+    {
+      "type": "textarea",
+      "id": "lede",
+      "label": "Supporting text",
+      "default": "Browse food reference tables by category. Search within a category to find a serving quickly."
+    },
+    {
+      "type": "select",
+      "id": "initial_category",
+      "label": "Initial category",
+      "options": [
+        { "value": "meat-eggs-seafood", "label": "Meat, Eggs and Seafood" },
+        { "value": "dairy", "label": "Dairy" },
+        { "value": "fruits-juices-vegetables", "label": "Fruits, Juices and Vegetables" },
+        { "value": "grains", "label": "Grains" },
+        { "value": "legumes-nuts", "label": "Legumes and Nuts" },
+        { "value": "miscellaneous", "label": "Miscellaneous" }
+      ],
+      "default": "meat-eggs-seafood"
+    }
+  ],
+  "presets": [{ "name": "MFI Nutrition Reference" }]
+}
+{% endschema %}

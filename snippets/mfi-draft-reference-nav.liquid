@@ -1,0 +1,11 @@
+{% doc %}
+  Draft-theme-only reference navigation helpers for Nutrition food tables and Supplements.
+  Uses alternate page templates (?view=) on the existing Nutrition page so no store-wide
+  pages or main-menu changes are required. Only present when this theme is previewed/published.
+{% enddoc %}
+
+{%- liquid
+  assign mfi_ref_base = pages.nutrition.url | default: '/pages/nutrition'
+  assign mfi_nut_views = 'mfi-nut-meat|Meat, Eggs and Seafood,mfi-nut-dairy|Dairy,mfi-nut-produce|Fruits, Juices and Vegetables,mfi-nut-grains|Grains,mfi-nut-legumes|Legumes and Nuts,mfi-nut-misc|Miscellaneous' | split: ','
+  assign mfi_supp_views = 'mfi-supp-strength|Strength,mfi-supp-weight-loss|Weight Loss,mfi-supp-general-health|General Health' | split: ','
+-%}

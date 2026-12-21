@@ -1,0 +1,21 @@
+{% comment %}Fetched using Shopify section rendering so currency and product data stay current.{% endcomment %}
+{% if product != blank %}
+  <article class="mfi-recent-card" data-recent-card>
+    <a href="{{ product.url }}" class="mfi-recent-card__image">
+      {% if product.featured_image != blank %}
+        {{ product.featured_image | image_url: width: 640 | image_tag: loading: 'lazy', widths: '240, 400, 640', sizes: '(max-width: 749px) 45vw, 25vw', alt: product.title }}
+      {% else %}
+        {{ 'product-1' | placeholder_svg_tag }}
+      {% endif %}
+    </a>
+    <h3><a href="{{ product.url }}">{{ product.title | escape }}</a></h3>
+    <div class="mfi-recent-card__price">
+      {% assign formatted_price = product.price | money %}
+      {% if product.price_varies %}{{ 'products.product.price.from_price_html' | t: price: formatted_price }}{% else %}{{ formatted_price }}{% endif %}
+      {% unless product.available %}<span>{{ 'products.product.sold_out' | t }}</span>{% endunless %}
+    </div>
+  </article>
+{% endif %}
+{% schema %}
+{"name":"Recently viewed card","settings":[]}
+{% endschema %}

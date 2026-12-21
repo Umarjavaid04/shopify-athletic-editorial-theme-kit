@@ -1,0 +1,882 @@
+{% comment %}
+  MFI Complete Your Rotation Section - Cross-sell product grid
+  Shopify OS 2.0 section with 4-card grid, color swatches, and responsive slider/columns.
+{% endcomment %}
+
+{% liquid
+  assign s = section.settings
+  assign accent_color = s.accent_color | default: '#ce3635'
+%}
+
+<section
+  id="MfiCompleteRotation-{{ section.id }}"
+  class="mfi-rot-section"
+  data-mfi-rotation-section
+  style="
+    --mfi-rot-bg: {{ s.bg_color }};
+    --mfi-rot-text: {{ s.text_color }};
+    --mfi-rot-accent: {{ accent_color }};
+    --mfi-rot-muted: {{ s.muted_color }};
+    --mfi-rot-card-bg: {{ s.card_bg }};
+    --mfi-rot-pt: {{ s.padding_top }}px;
+    --mfi-rot-pb: {{ s.padding_bottom }}px;
+    --mfi-rot-pt-m: {{ s.mobile_padding_top }}px;
+    --mfi-rot-pb-m: {{ s.mobile_padding_bottom }}px;
+    --mfi-rot-max-w: {{ s.max_width }}px;
+  "
+>
+  <div class="mfi-rot-container">
+    <div class="mfi-rot-header">
+      <h2 class="mfi-rot-heading">{{ s.heading | default: 'COMPLETE YOUR ROTATION.' }}</h2>
+      {% if s.subtitle != blank %}
+        <p class="mfi-rot-subtitle">{{ s.subtitle | escape }}</p>
+      {% endif %}
+    </div>
+
+    <div class="mfi-rot-grid{% if s.enable_mobile_slider %} mfi-rot-grid--mobile-slider{% endif %}">
+      {% if product.metafields.custom.related_products != blank %}
+        {% for prod in product.metafields.custom.related_products.value limit: s.products_to_show %}
+          {% liquid
+            assign has_color = false
+            assign color_idx = 0
+            for opt in prod.options_with_values
+              assign opt_d = opt.name | downcase
+              if opt_d contains 'color' or opt_d contains 'colour'
+                assign has_color = true
+                assign color_idx = forloop.index0
+                assign color_opt = opt
+                break
+              endif
+            endfor
+
+            assign first_img = prod.featured_media | image_url: width: 900, height: 900, crop: 'center'
+          %}
+          <div class="mfi-rot-card">
+            <a href="{{ prod.url }}" class="mfi-rot-card-img-wrap" aria-label="{{ prod.title | escape }}">
+              {% if prod.featured_media != blank %}
+                <img
+                  src="{{ first_img }}"
+                  alt="{{ prod.title | escape }}"
+                  loading="lazy"
+                  width="600"
+                  height="600"
+                  class="mfi-rot-img"
+                >
+              {% else %}
+                {{ 'product-1' | placeholder_svg_tag: 'mfi-rot-placeholder' }}
+              {% endif %}
+            </a>
+            <div class="mfi-rot-card-meta">
+              <a href="{{ prod.url }}" class="mfi-rot-card-title">{{ prod.title | escape }}</a>
+              <div class="mfi-rot-card-price">
+                <span>{{ prod.price | money }}</span>
+                {% if prod.compare_at_price > prod.price %}
+                  <span class="mfi-rot-compare">{{ prod.compare_at_price | money }}</span>
+                {% endif %}
+              </div>
+              <div class="mfi-rot-swatches" aria-label="Available colors">
+                {% if has_color %}
+                  {% for c_val in color_opt.values %}
+                    {% capture mfi_swatch_meta %}{% render 'mfi-resolve-swatch-color', color: c_val, option_value: c_val %}{% endcapture %}
+                    {% assign mfi_swatch_parts = mfi_swatch_meta | strip | split: '|' %}
+                    {% assign bg_hex = mfi_swatch_parts[0] %}
+                    {% liquid
+
+                      assign target_variant = null
+                      for v in prod.variants
+                        if v.options[color_idx] == c_val
+                          assign target_variant = v
+                          break
+                        endif
+                      endfor
+                      if target_variant == null
+                        assign target_variant = prod.selected_or_first_available_variant
+                      endif
+
+                      assign v_img_src = target_variant.featured_media | default: target_variant.featured_image
+                      if v_img_src != blank and v_img_src.width >= 700
+                        assign v_img_url = v_img_src | image_url: width: 900, height: 900, crop: 'center'
+                      else
+                        assign v_img_url = first_img
+                      endif
+                    %}
+                    <button
+                      type="button"
+                      class="mfi-rot-swatch{% if forloop.first %} is-active{% endif %}"
+                      style="background-color: {{ bg_hex }};{% if bg_hex == '#ffffff' %} border: 1px solid #d4d4d4;{% endif %}"
+                      data-variant-id="{{ target_variant.id }}"
+                      data-variant-price="{{ target_variant.price | money }}"
+                      data-variant-img="{{ v_img_url }}"
+                      data-variant-url="{{ target_variant.url | default: prod.url }}"
+                      aria-label="{{ c_val | escape }}"
+                      aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+                    ></button>
+                  {% endfor %}
+                {% else %}
+                  {% capture mfi_swatch_meta %}{% render 'mfi-resolve-swatch-color', color: 'Black' %}{% endcapture %}
+                  {% assign mfi_fb_black = mfi_swatch_meta | strip | split: '|' | first %}
+                  {% capture mfi_swatch_meta %}{% render 'mfi-resolve-swatch-color', color: 'Heather Grey' %}{% endcapture %}
+                  {% assign mfi_fb_grey = mfi_swatch_meta | strip | split: '|' | first %}
+                  {% capture mfi_swatch_meta %}{% render 'mfi-resolve-swatch-color', color: 'Sand' %}{% endcapture %}
+                  {% assign mfi_fb_sand = mfi_swatch_meta | strip | split: '|' | first %}
+                  <button type="button" class="mfi-rot-swatch is-active" style="background-color: {{ mfi_fb_black }};" data-color-tone="normal" aria-label="Black" aria-pressed="true"></button>
+                  <button type="button" class="mfi-rot-swatch" style="background-color: {{ mfi_fb_grey }};" data-color-tone="grey" aria-label="Heather Grey" aria-pressed="false"></button>
+                  <button type="button" class="mfi-rot-swatch" style="background-color: {{ mfi_fb_sand }};{% if mfi_fb_sand == '#ffffff' or mfi_fb_sand == '#fff' %} border: 1px solid #d4d4d4;{% endif %}" data-color-tone="sand" aria-label="Sand" aria-pressed="false"></button>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      {% elsif s.collection != blank and s.use_collection %}
+        {% assign mfi_rot_shown = 0 %}
+        {% for prod in s.collection.products %}
+          {% if product != blank and prod.id == product.id %}{% continue %}{% endif %}
+          {% if mfi_rot_shown >= s.products_to_show %}{% break %}{% endif %}
+          {% liquid
+            assign mfi_rot_shown = mfi_rot_shown | plus: 1
+            assign has_color = false
+            assign color_idx = 0
+            for opt in prod.options_with_values
+              assign opt_d = opt.name | downcase
+              if opt_d contains 'color' or opt_d contains 'colour'
+                assign has_color = true
+                assign color_idx = forloop.index0
+                assign color_opt = opt
+                break
+              endif
+            endfor
+
+            assign first_img = prod.featured_media | image_url: width: 900, height: 900, crop: 'center'
+          %}
+          <div class="mfi-rot-card">
+            <a href="{{ prod.url }}" class="mfi-rot-card-img-wrap" aria-label="{{ prod.title | escape }}">
+              {% if prod.featured_media != blank %}
+                <img
+                  src="{{ first_img }}"
+                  alt="{{ prod.title | escape }}"
+                  loading="lazy"
+                  width="600"
+                  height="600"
+                  class="mfi-rot-img"
+                >
+              {% else %}
+                {{ 'product-1' | placeholder_svg_tag: 'mfi-rot-placeholder' }}
+              {% endif %}
+            </a>
+            <div class="mfi-rot-card-meta">
+              <a href="{{ prod.url }}" class="mfi-rot-card-title">{{ prod.title | escape }}</a>
+              <div class="mfi-rot-card-price">
+                <span>{{ prod.price | money }}</span>
+                {% if prod.compare_at_price > prod.price %}
+                  <span class="mfi-rot-compare">{{ prod.compare_at_price | money }}</span>
+                {% endif %}
+              </div>
+              <div class="mfi-rot-swatches" aria-label="Available colors">
+                {% if has_color %}
+                  {% for c_val in color_opt.values %}
+                    {% capture mfi_swatch_meta %}{% render 'mfi-resolve-swatch-color', color: c_val, option_value: c_val %}{% endcapture %}
+                    {% assign mfi_swatch_parts = mfi_swatch_meta | strip | split: '|' %}
+                    {% assign bg_hex = mfi_swatch_parts[0] %}
+                    {% liquid
+
+                      assign target_variant = null
+                      for v in prod.variants
+                        if v.options[color_idx] == c_val
+                          assign target_variant = v
+                          break
+                        endif
+                      endfor
+                      if target_variant == null
+                        assign target_variant = prod.selected_or_first_available_variant
+                      endif
+
+                      assign v_img_src = target_variant.featured_media | default: target_variant.featured_image
+                      if v_img_src != blank and v_img_src.width >= 700
+                        assign v_img_url = v_img_src | image_url: width: 900, height: 900, crop: 'center'
+                      else
+                        assign v_img_url = first_img
+                      endif
+                    %}
+                    <button
+                      type="button"
+                      class="mfi-rot-swatch{% if forloop.first %} is-active{% endif %}"
+                      style="background-color: {{ bg_hex }};{% if bg_hex == '#ffffff' %} border: 1px solid #d4d4d4;{% endif %}"
+                      data-variant-id="{{ target_variant.id }}"
+                      data-variant-price="{{ target_variant.price | money }}"
+                      data-variant-img="{{ v_img_url }}"
+                      data-variant-url="{{ target_variant.url | default: prod.url }}"
+                      aria-label="{{ c_val | escape }}"
+                      aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+                    ></button>
+                  {% endfor %}
+                {% else %}
+                  {% capture mfi_swatch_meta %}{% render 'mfi-resolve-swatch-color', color: 'Black' %}{% endcapture %}
+                  {% assign mfi_fb_black = mfi_swatch_meta | strip | split: '|' | first %}
+                  {% capture mfi_swatch_meta %}{% render 'mfi-resolve-swatch-color', color: 'Heather Grey' %}{% endcapture %}
+                  {% assign mfi_fb_grey = mfi_swatch_meta | strip | split: '|' | first %}
+                  {% capture mfi_swatch_meta %}{% render 'mfi-resolve-swatch-color', color: 'Sand' %}{% endcapture %}
+                  {% assign mfi_fb_sand = mfi_swatch_meta | strip | split: '|' | first %}
+                  <button type="button" class="mfi-rot-swatch is-active" style="background-color: {{ mfi_fb_black }};" data-color-tone="normal" aria-label="Black" aria-pressed="true"></button>
+                  <button type="button" class="mfi-rot-swatch" style="background-color: {{ mfi_fb_grey }};" data-color-tone="grey" aria-label="Heather Grey" aria-pressed="false"></button>
+                  <button type="button" class="mfi-rot-swatch" style="background-color: {{ mfi_fb_sand }};{% if mfi_fb_sand == '#ffffff' or mfi_fb_sand == '#fff' %} border: 1px solid #d4d4d4;{% endif %}" data-color-tone="sand" aria-label="Sand" aria-pressed="false"></button>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        {% comment %} Block-based Rotation Items (Default Mockup Products) {% endcomment %}
+        {% for block in section.blocks %}
+          {% liquid
+            assign b_prod = block.settings.product
+            assign is_real_block = false
+            if b_prod != blank and b_prod.title != blank
+              assign is_real_block = true
+            endif
+          %}
+          {% if is_real_block %}
+            {% liquid
+              assign has_color = false
+              assign color_idx = 0
+              for opt in b_prod.options_with_values
+                assign opt_d = opt.name | downcase
+                if opt_d contains 'color' or opt_d contains 'colour'
+                  assign has_color = true
+                  assign color_idx = forloop.index0
+                  assign color_opt = opt
+                  break
+                endif
+              endfor
+              assign first_img = b_prod.featured_media | image_url: width: 900, height: 900, crop: 'center'
+            %}
+            <div class="mfi-rot-card" {{ block.shopify_attributes }}>
+              <a href="{{ b_prod.url }}" class="mfi-rot-card-img-wrap" aria-label="{{ b_prod.title | escape }}">
+                <img
+                  src="{{ first_img }}"
+                  alt="{{ b_prod.title | escape }}"
+                  loading="lazy"
+                  width="600"
+                  height="600"
+                  class="mfi-rot-img"
+                >
+              </a>
+              <div class="mfi-rot-card-meta">
+                <a href="{{ b_prod.url }}" class="mfi-rot-card-title">{{ b_prod.title | escape }}</a>
+                <div class="mfi-rot-card-price">
+                  <span>{{ b_prod.price | money }}</span>
+                  {% if b_prod.compare_at_price > b_prod.price %}
+                    <span class="mfi-rot-compare">{{ b_prod.compare_at_price | money }}</span>
+                  {% endif %}
+                </div>
+                <div class="mfi-rot-swatches" aria-label="Available colors">
+                  {% if has_color %}
+                    {% for c_val in color_opt.values %}
+                      {% capture mfi_swatch_meta %}{% render 'mfi-resolve-swatch-color', color: c_val, option_value: c_val %}{% endcapture %}
+                      {% assign mfi_swatch_parts = mfi_swatch_meta | strip | split: '|' %}
+                      {% assign bg_hex = mfi_swatch_parts[0] %}
+                      {% liquid
+                        assign target_variant = null
+                        for v in b_prod.variants
+                          if v.options[color_idx] == c_val
+                            assign target_variant = v
+                            break
+                          endif
+                        endfor
+                        if target_variant == null
+                          assign target_variant = b_prod.selected_or_first_available_variant
+                        endif
+
+                        assign v_img_src = target_variant.featured_media | default: target_variant.featured_image
+                        if v_img_src != blank and v_img_src.width >= 700
+                          assign v_img_url = v_img_src | image_url: width: 900, height: 900, crop: 'center'
+                        else
+                          assign v_img_url = first_img
+                        endif
+                      %}
+                      <button
+                        type="button"
+                        class="mfi-rot-swatch{% if forloop.first %} is-active{% endif %}"
+                        style="background-color: {{ bg_hex }};{% if bg_hex == '#ffffff' %} border: 1px solid #d4d4d4;{% endif %}"
+                        data-variant-id="{{ target_variant.id }}"
+                        data-variant-price="{{ target_variant.price | money }}"
+                        data-variant-img="{{ v_img_url }}"
+                        data-variant-url="{{ target_variant.url | default: b_prod.url }}"
+                        aria-label="{{ c_val | escape }}"
+                        aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+                      ></button>
+                    {% endfor %}
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          {% elsif block.settings.product == blank and block.settings.link != blank and block.settings.title != blank %}
+            {% comment %} Manual linked card only when a real destination URL is provided {% endcomment %}
+            {% liquid
+              assign main_img = ''
+              if block.settings.image != blank
+                assign main_img = block.settings.image | image_url: width: 600
+              elsif block.settings.default_asset != blank
+                assign main_img = block.settings.default_asset | asset_url
+              endif
+            %}
+            <div class="mfi-rot-card" {{ block.shopify_attributes }}>
+              <a href="{{ block.settings.link }}" class="mfi-rot-card-img-wrap" aria-label="{{ block.settings.title | escape }}">
+                {% if main_img != blank %}
+                  <img
+                    src="{{ main_img }}"
+                    alt="{{ block.settings.title | escape }}"
+                    loading="lazy"
+                    width="600"
+                    height="600"
+                    class="mfi-rot-img"
+                  >
+                {% else %}
+                  {{ 'product-1' | placeholder_svg_tag: 'mfi-rot-placeholder' }}
+                {% endif %}
+              </a>
+              <div class="mfi-rot-card-meta">
+                <a href="{{ block.settings.link }}" class="mfi-rot-card-title">{{ block.settings.title | escape }}</a>
+                {% if block.settings.price != blank %}
+                  <div class="mfi-rot-card-price">
+                    <span>{{ block.settings.price | escape }}</span>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<style>
+  #MfiCompleteRotation-{{ section.id }} {
+    background-color: var(--mfi-rot-bg);
+    color: var(--mfi-rot-text);
+    padding-top: var(--mfi-rot-pt);
+    padding-bottom: var(--mfi-rot-pb);
+  }
+  .mfi-rot-container {
+    max-width: var(--mfi-rot-max-w);
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+  .mfi-rot-header {
+    margin-bottom: 28px;
+  }
+  .mfi-rot-heading {
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    margin: 0 0 6px;
+    color: var(--mfi-rot-text);
+  }
+  .mfi-rot-subtitle {
+    font-size: 13.5px;
+    color: var(--mfi-rot-muted);
+    margin: 0;
+  }
+
+  /* Grid */
+  .mfi-rot-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+  }
+  .mfi-rot-card {
+    background-color: var(--mfi-rot-card-bg);
+    display: flex;
+    flex-direction: column;
+  }
+  .mfi-rot-card-img-wrap {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background-color: #f2f2f2;
+    overflow: hidden;
+    position: relative;
+  }
+  .mfi-rot-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.3s ease;
+  }
+  .mfi-rot-card-img-wrap:hover .mfi-rot-img {
+    transform: scale(1.04);
+  }
+  .mfi-rot-placeholder {
+    width: 100%;
+    height: 100%;
+  }
+
+  .mfi-rot-card-meta {
+    padding-top: 12px;
+    display: flex;
+    flex-direction: column;
+  }
+  .mfi-rot-card-title {
+    font-size: 12.5px;
+    font-weight: 850;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--mfi-rot-text);
+    text-decoration: none;
+    margin-bottom: 4px;
+    line-height: 1.3;
+    transition: color 0.15s ease;
+  }
+  .mfi-rot-card-title:hover {
+    color: var(--mfi-rot-accent);
+  }
+  .mfi-rot-card-price {
+    font-size: 13px;
+    font-weight: 700;
+    color: #333333;
+    margin-bottom: 8px;
+  }
+  .mfi-rot-compare {
+    color: #999;
+    text-decoration: line-through;
+    margin-left: 6px;
+  }
+
+  .mfi-rot-swatches {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 2px;
+  }
+  .mfi-rot-swatch {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: inline-block;
+    border: 1px solid rgba(0,0,0,0.18);
+    padding: 0;
+    cursor: pointer;
+    background: none;
+    transition: box-shadow 0.15s ease, transform 0.15s ease;
+  }
+  .mfi-rot-swatch:hover {
+    transform: scale(1.12);
+  }
+  .mfi-rot-swatch:focus {
+    outline: none;
+  }
+  .mfi-rot-swatch:focus-visible {
+    outline: 2px solid #111111;
+    outline-offset: 3px;
+  }
+  @media (max-width: 749px) {
+    .mfi-rot-swatch {
+      width: 22px;
+      height: 22px;
+    }
+  }
+  .mfi-rot-swatch.is-active {
+    box-shadow: 0 0 0 1.5px #ffffff, 0 0 0 3px #111111;
+  }
+
+  @media (max-width: 899px) {
+    #MfiCompleteRotation-{{ section.id }} {
+      padding-top: var(--mfi-rot-pt-m);
+      padding-bottom: var(--mfi-rot-pb-m);
+      max-width: 100%;
+      overflow-x: clip;
+    }
+    .mfi-rot-container {
+      padding: 0 20px;
+    }
+    .mfi-rot-heading {
+      font-size: 22px;
+    }
+    .mfi-rot-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px 14px;
+    }
+    .mfi-rot-container {
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    .mfi-rot-grid--mobile-slider {
+      display: flex;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .mfi-rot-grid--mobile-slider .mfi-rot-card {
+      flex: 0 0 auto;
+      width: min(220px, calc(100vw - 48px));
+      min-width: 0;
+      max-width: 220px;
+      scroll-snap-align: start;
+    }
+  }
+
+  /* Prevent related-product slider from expanding page width on narrow phones */
+  @media (max-width: 374px) {
+    .mfi-rot-grid--mobile-slider .mfi-rot-card {
+      width: min(200px, calc(100vw - 40px));
+    }
+  }
+</style>
+
+<script>
+  (function() {
+    function initRotationSwatches() {
+      var sections = document.querySelectorAll('[data-mfi-rotation-section]');
+      sections.forEach(function(sec) {
+        var cards = sec.querySelectorAll('.mfi-rot-card');
+        cards.forEach(function(card) {
+          var imgEl = card.querySelector('.mfi-rot-img');
+          var priceEl = card.querySelector('.mfi-rot-card-price span');
+          var linkEls = card.querySelectorAll('a.mfi-rot-card-img-wrap, a.mfi-rot-card-title');
+          var swatches = card.querySelectorAll('.mfi-rot-swatch');
+
+          swatches.forEach(function(swatch) {
+            swatch.addEventListener('click', function(e) {
+              e.preventDefault();
+              e.stopPropagation();
+
+              // Active ring + pressed state (keyboard/AT)
+              swatches.forEach(function(s) {
+                s.classList.remove('is-active');
+                s.setAttribute('aria-pressed', 'false');
+              });
+              swatch.classList.add('is-active');
+              swatch.setAttribute('aria-pressed', 'true');
+
+              var newImgSrc = swatch.getAttribute('data-img-src') || swatch.getAttribute('data-variant-img');
+              var tone = swatch.getAttribute('data-color-tone');
+              var newPrice = swatch.getAttribute('data-variant-price');
+              var newUrl = swatch.getAttribute('data-variant-url');
+
+              // 1. Swap image or apply tone filter
+              if (imgEl) {
+                imgEl.style.transition = 'opacity 0.2s ease, filter 0.3s ease';
+                if (newImgSrc && newImgSrc !== '' && !newImgSrc.includes('no-image')) {
+                  imgEl.style.opacity = '0.35';
+                  var temp = new Image();
+                  temp.onload = function() {
+                    imgEl.src = newImgSrc;
+                    imgEl.style.filter = '';
+                    imgEl.style.opacity = '1';
+                  };
+                  temp.onerror = function() {
+                    applyTone(imgEl, tone);
+                    imgEl.style.opacity = '1';
+                  };
+                  temp.src = newImgSrc;
+                } else {
+                  applyTone(imgEl, tone);
+                }
+              }
+
+              // 2. Update price
+              if (priceEl && newPrice) {
+                priceEl.textContent = newPrice;
+              }
+
+              // 3. Update link
+              if (newUrl && linkEls.length) {
+                linkEls.forEach(function(l) { l.setAttribute('href', newUrl); });
+              }
+            });
+          });
+        });
+      });
+
+      function applyTone(img, tone) {
+        if (!img) return;
+        if (tone === 'grey') {
+          img.style.filter = 'grayscale(100%) brightness(1.28) contrast(0.92)';
+        } else if (tone === 'sand') {
+          img.style.filter = 'sepia(60%) saturate(145%) brightness(1.15) hue-rotate(345deg)';
+        } else if (tone === 'white') {
+          img.style.filter = 'grayscale(100%) brightness(1.65) contrast(1.1)';
+        } else {
+          img.style.filter = 'none';
+        }
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initRotationSwatches);
+    } else {
+      initRotationSwatches();
+    }
+
+    document.addEventListener('shopify:section:load', initRotationSwatches);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "MFI Complete Rotation",
+  "tag": "section",
+  "class": "section",
+  "blocks": [
+    {
+      "type": "product_item",
+      "name": "Rotation Product",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Select Shopify Product (Optional)"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Custom Product Image (Swatch 1)"
+        },
+        {
+          "type": "text",
+          "id": "default_asset",
+          "label": "Bundled Asset Image Name (Swatch 1)",
+          "default": "mfi-prod-hoodie.jpg"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_2",
+          "label": "Swatch 2 Image (Grey)"
+        },
+        {
+          "type": "text",
+          "id": "default_asset_2",
+          "label": "Swatch 2 Asset Name"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_3",
+          "label": "Swatch 3 Image (Sand)"
+        },
+        {
+          "type": "text",
+          "id": "default_asset_3",
+          "label": "Swatch 3 Asset Name"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Product Title",
+          "default": "MFI CLASSIC HOODIE"
+        },
+        {
+          "type": "text",
+          "id": "price",
+          "label": "Price",
+          "default": "$58.00"
+        },
+        {
+          "type": "text",
+          "id": "compare_price",
+          "label": "Compare At Price"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Product Link"
+        },
+        {
+          "type": "text",
+          "id": "swatches",
+          "label": "Color Swatches Hex (comma separated)",
+          "default": "#111111, #555555, #c4b69c"
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section Heading"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "COMPLETE YOUR ROTATION."
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "More essentials from Made From Iron."
+    },
+    {
+      "type": "header",
+      "content": "Collection Source (Optional)"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_collection",
+      "label": "Use Selected Collection instead of Blocks",
+      "default": false
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "label": "Products To Show (if using collection)",
+      "default": 4
+    },
+    {
+      "type": "header",
+      "content": "Mobile Settings"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_mobile_slider",
+      "label": "Enable Horizontal Swipe Slider on Mobile",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Colors & Layout"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent Color (Hover)",
+      "default": "#ce3635"
+    },
+    {
+      "type": "color",
+      "id": "muted_color",
+      "label": "Muted Text Color",
+      "default": "#666666"
+    },
+    {
+      "type": "color",
+      "id": "card_bg",
+      "label": "Card Background Color",
+      "default": "transparent"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "min": 1000,
+      "max": 1600,
+      "step": 20,
+      "unit": "px",
+      "label": "Max Container Width",
+      "default": 1360
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 20,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Desktop Padding Top",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 20,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Desktop Padding Bottom",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "min": 16,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Mobile Padding Top",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "min": 16,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Mobile Padding Bottom",
+      "default": 48
+    }
+  ],
+  "presets": [
+    {
+      "name": "MFI Complete Rotation",
+      "blocks": [
+        {
+          "type": "product_item",
+          "settings": {
+            "default_asset": "mfi-prod-hoodie.jpg",
+            "title": "MFI CLASSIC HOODIE",
+            "price": "$58.00",
+            "swatches": "#111111, #555555, #c4b69c"
+          }
+        },
+        {
+          "type": "product_item",
+          "settings": {
+            "default_asset": "mfi-prod-tank.jpg",
+            "title": "MFI PERFORMANCE TANK",
+            "price": "$28.00",
+            "swatches": "#111111, #555555, #c4b69c"
+          }
+        },
+        {
+          "type": "product_item",
+          "settings": {
+            "default_asset": "mfi-prod-shorts.jpg",
+            "title": "MFI TRAINING SHORTS",
+            "price": "$38.00",
+            "swatches": "#111111, #555555, #c4b69c"
+          }
+        },
+        {
+          "type": "product_item",
+          "settings": {
+            "default_asset": "mfi-prod-hat.jpg",
+            "title": "MFI SNAPBACK HAT",
+            "price": "$26.00",
+            "swatches": "#111111, #555555, #c4b69c"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
+

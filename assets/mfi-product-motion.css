@@ -1,0 +1,10 @@
+.mfi-pdp-atc-btn, .mfi-pdp-bin-btn, .mfi-pdp-size-btn, .mfi-pdp-swatch-circle, #mfi-reviews .jm-button { transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .mfi-pdp-atc-btn:not(:disabled):hover, .mfi-pdp-bin-btn:not(:disabled):hover, #mfi-reviews .jm-button:hover { transform: translateY(-2px); box-shadow: 0 5px 12px rgb(0 0 0 / 10%); }
+  .mfi-pdp-swatch:hover .mfi-pdp-swatch-circle { transform: scale(1.08); }
+  .mfi-pdp-size-btn:not(:disabled):hover { transform: translateY(-1px); }
+}
+.mfi-pdp-atc-btn:active, .mfi-pdp-bin-btn:active { transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  .mfi-pdp-atc-btn, .mfi-pdp-bin-btn, .mfi-pdp-size-btn, .mfi-pdp-swatch-circle, #mfi-reviews .jm-button { transition: none; }
+}

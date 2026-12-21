@@ -1,0 +1,34 @@
+{% comment %}
+  Approved MFI lockup: large MFI initials + MADE FROM IRON.
+  Prefer Theme settings / section image (Shopify Files), then bundled
+  White_MFI_Logo_on_Transparency.png theme asset (mfi-brand-logo.png kept in sync).
+{% endcomment %}
+{%- liquid
+  assign logo_width = width | default: 130
+  if logo_width == blank or logo_width < 1
+    assign logo_width = 130
+  endif
+-%}
+<span class="mfi-brand-logo{% if light %} mfi-brand-logo--light{% endif %}" style="--mfi-logo-width:{{ logo_width }}px">
+  <span class="header__heading-logo-wrapper">
+    {%- if image != blank -%}
+      {%- assign logo_height = logo_width | times: 699 | divided_by: 1254 -%}
+      {%- if image.aspect_ratio != blank and image.aspect_ratio > 0 -%}
+        {%- assign logo_height = logo_width | divided_by: image.aspect_ratio -%}
+      {%- endif -%}
+      {{ image | image_url: width: 600 | image_tag: class: 'header__heading-logo', widths: '90,130,180,260,360,600', width: logo_width, height: logo_height, alt: shop.name }}
+    {%- elsif use_bundled -%}
+      <img
+        src="{{ 'White_MFI_Logo_on_Transparency.png' | asset_url }}"
+        width="1254"
+        height="699"
+        alt="{{ shop.name | escape }}"
+        class="header__heading-logo mfi-brand-logo__bundled"
+        loading="eager"
+        decoding="async"
+      >
+    {%- else -%}
+      <span class="h2">{{ shop.name | escape }}</span>
+    {%- endif -%}
+  </span>
+</span>

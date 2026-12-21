@@ -1,0 +1,186 @@
+{{ 'mfi-article-page.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'mfi-article-page.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign hub_url = blog.url
+  assign hub_label = blog.title
+
+  if blog.handle == 'training'
+    if pages.training != blank
+      assign hub_url = pages.training.url
+    else
+      assign hub_url = '/pages/training'
+    endif
+    assign hub_label = 'Training'
+  elsif blog.handle == 'nutrition'
+    if pages.nutrition != blank
+      assign hub_url = pages.nutrition.url
+    else
+      assign hub_url = '/pages/nutrition'
+    endif
+    assign hub_label = 'Nutrition'
+  elsif blog.handle == 'education'
+    if pages.education != blank
+      assign hub_url = pages.education.url
+    else
+      assign hub_url = '/pages/education'
+    endif
+    assign hub_label = 'Education'
+  endif
+
+  assign share_url = request.origin | append: article.url
+  assign share_title = article.title | url_encode
+  assign share_url_encoded = share_url | url_encode
+-%}
+
+<article class="mfi-art" itemscope itemtype="http://schema.org/BlogPosting">
+  <header class="mfi-art-header">
+    <div class="mfi-art-header__inner" data-mfi-art-reveal>
+      <nav aria-label="Breadcrumb">
+        <ol class="mfi-art-crumbs">
+          <li><a href="{{ routes.root_url }}">Home</a></li>
+          <li class="mfi-art-crumbs__sep" aria-hidden="true">/</li>
+          <li><a href="{{ hub_url }}">{{ hub_label | escape }}</a></li>
+          <li class="mfi-art-crumbs__sep" aria-hidden="true">/</li>
+          <li class="mfi-art-crumbs__current" aria-current="page">{{ article.title | escape | truncate: 48 }}</li>
+        </ol>
+      </nav>
+
+      <p class="mfi-art__category">{{ blog.title | escape }}</p>
+      <h1 class="mfi-art__title" itemprop="headline">{{ article.title | escape }}</h1>
+
+      <div class="mfi-art__meta">
+        {%- if article.author != blank -%}
+          <span itemprop="author">{{ article.author | escape }}</span>
+        {%- endif -%}
+        {%- if article.published_at != blank -%}
+          <time datetime="{{ article.published_at | date: '%Y-%m-%d' }}" itemprop="datePublished">
+            {{ article.published_at | date: format: 'date' }}
+          </time>
+        {%- endif -%}
+      </div>
+
+      <hr class="mfi-art__rule" aria-hidden="true">
+    </div>
+  </header>
+
+  {%- if article.image -%}
+    <div class="mfi-art-media" data-mfi-art-reveal>
+      {{
+        article.image
+        | image_url: width: 1600
+        | image_tag:
+          loading: 'eager',
+          fetchpriority: 'high',
+          widths: '600,800,1000,1200,1600',
+          sizes: '(min-width: 900px) 800px, calc(100vw - 40px)',
+          alt: article.image.alt | default: article.title | escape
+      }}
+    </div>
+  {%- endif -%}
+
+  <div class="mfi-art-body">
+    <div class="mfi-art-toolbar" data-mfi-art-reveal>
+      <a class="mfi-art-back" href="{{ hub_url }}">← Back to {{ hub_label | escape }}</a>
+      <div class="mfi-art-share">
+        <p class="mfi-art-share__label">Share</p>
+        <a
+          class="mfi-art-share__link"
+          href="https://twitter.com/intent/tweet?text={{ share_title }}&url={{ share_url_encoded }}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          X
+        </a>
+        <a
+          class="mfi-art-share__link"
+          href="https://www.facebook.com/sharer/sharer.php?u={{ share_url_encoded }}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Facebook
+        </a>
+        <a
+          class="mfi-art-share__link"
+          href="mailto:?subject={{ article.title | url_encode }}&body={{ share_url | url_encode }}"
+        >
+          Email
+        </a>
+      </div>
+    </div>
+
+    <div class="mfi-art__read mfi-art-body__content rte" itemprop="articleBody" data-mfi-art-reveal>
+      {{ article.content }}
+    </div>
+  </div>
+
+  {%- liquid
+    assign related_count = 0
+    for related in blog.articles
+      unless related.id == article.id
+        assign related_count = related_count | plus: 1
+      endunless
+    endfor
+  -%}
+
+  {%- if related_count > 0 -%}
+    <section class="mfi-art-related" aria-labelledby="MfiArtRelated-{{ section.id }}">
+      <div class="mfi-art-related__head" data-mfi-art-reveal>
+        <p class="mfi-art-related__eyebrow">Keep reading</p>
+        <h2 id="MfiArtRelated-{{ section.id }}" class="mfi-art-related__title">Related {{ blog.title | escape }}</h2>
+      </div>
+      <div class="mfi-art-related__grid">
+        {%- assign shown = 0 -%}
+        {%- for related in blog.articles -%}
+          {%- if related.id == article.id -%}
+            {%- continue -%}
+          {%- endif -%}
+          {%- if shown >= 3 -%}
+            {%- break -%}
+          {%- endif -%}
+          <a
+            class="mfi-art-related__card{% unless related.image %} mfi-art-related__card--text{% endunless %}"
+            href="{{ related.url }}"
+            data-mfi-art-reveal
+          >
+            {%- if related.image -%}
+              {%- liquid
+                assign related_alt = related.image.alt | default: related.title | escape
+              -%}
+              <div class="mfi-art-related__media">
+                <img
+                  class="mfi-art-related__img"
+                  src="{{ related.image | image_url: width: 800 }}"
+                  srcset="{{ related.image | image_url: width: 400 }} 400w, {{ related.image | image_url: width: 600 }} 600w, {{ related.image | image_url: width: 800 }} 800w"
+                  sizes="(min-width: 1024px) 360px, (min-width: 750px) 45vw, calc(100vw - 40px)"
+                  alt="{{ related_alt }}"
+                  width="{{ related.image.width }}"
+                  height="{{ related.image.height }}"
+                  loading="eager"
+                  decoding="async"
+                >
+              </div>
+            {%- else -%}
+              <div class="mfi-art-related__media mfi-art-related__media--fallback" aria-hidden="true"></div>
+            {%- endif -%}
+            <p class="mfi-art-related__cat">{{ blog.title | escape }}</p>
+            <h3 class="mfi-art-related__name">{{ related.title | escape }}</h3>
+            <p class="mfi-art-related__cta">Read article</p>
+          </a>
+          {%- assign shown = shown | plus: 1 -%}
+        {%- endfor -%}
+      </div>
+    </section>
+  {%- endif -%}
+</article>
+
+{% render 'mfi-article-schema' %}
+
+{% schema %}
+{
+  "name": "MFI | Article",
+  "tag": "section",
+  "class": "mfi-main-article-host",
+  "settings": []
+}
+{% endschema %}

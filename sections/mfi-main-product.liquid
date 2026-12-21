@@ -1,0 +1,2745 @@
+{{ 'mfi-pdp-refinements.css' | asset_url | stylesheet_tag }}
+{{ 'mfi-judgeme.css' | asset_url | stylesheet_tag }}
+{% comment %}
+  MFI Main Product Section - Fully customizable OS 2.0 Product Section
+  Matching the athletic Made From Iron product page mockup pixel-perfect.
+{% endcomment %}
+
+{% liquid
+  assign s = section.settings
+  assign is_real_product = false
+  if product != empty and product != blank
+    assign is_real_product = true
+  endif
+
+  assign current_variant = product.selected_or_first_available_variant
+  assign featured_media = current_variant.featured_media | default: product.featured_media
+
+  assign has_real_images = false
+  if is_real_product and product.media.size > 0
+    assign has_real_images = true
+  endif
+
+  assign has_variants = false
+  if is_real_product and product.has_only_default_variant == false
+    assign has_variants = true
+  endif
+
+  assign primary_color = s.accent_color | default: '#ce3635'
+
+  assign container_max_w = s.max_width | default: 1360 | append: 'px'
+  case s.container_width_type
+    when 'narrow'
+      assign container_max_w = '1100px'
+    when 'wide'
+      assign container_max_w = '1440px'
+    when 'full'
+      assign container_max_w = '100%'
+  endcase
+
+  assign flex_align = 'flex-start'
+  if s.text_alignment == 'center'
+    assign flex_align = 'center'
+  elsif s.text_alignment == 'right'
+    assign flex_align = 'flex-end'
+  endif
+
+  assign title_tag = s.heading_tag | default: 'h1'
+%}
+
+<section
+  id="MfiMainProduct-{{ section.id }}"
+  class="mfi-pdp-section"
+  data-mfi-pdp-section
+  style="
+    --mfi-pdp-bg: {{ s.bg_color }};
+    --mfi-pdp-text: {{ s.text_color }};
+    --mfi-pdp-accent: {{ primary_color }};
+    --mfi-pdp-muted: {{ s.muted_color }};
+    --mfi-pdp-border: {{ s.border_color }};
+    --mfi-pdp-pt: {{ s.padding_top }}px;
+    --mfi-pdp-pb: {{ s.padding_bottom }}px;
+    --mfi-pdp-pt-m: {{ s.mobile_padding_top }}px;
+    --mfi-pdp-pb-m: {{ s.mobile_padding_bottom }}px;
+    --mfi-pdp-btn-bg: {{ s.atc_bg }};
+    --mfi-pdp-btn-text: {{ s.atc_text }};
+    --mfi-pdp-bin-bg: {{ s.bin_bg }};
+    --mfi-pdp-bin-text: {{ s.bin_text }};
+    --mfi-pdp-max-w: {{ container_max_w }};
+    --mfi-pdp-text-align: {{ s.text_alignment | default: 'left' }};
+    --mfi-pdp-flex-align: {{ flex_align }};
+    --mfi-pdp-title-size: {{ s.heading_size_desktop | default: 36 }}px;
+    --mfi-pdp-title-size-m: {{ s.heading_size_mobile | default: 26 }}px;
+    --mfi-pdp-body-size: {{ s.body_text_size | default: 14 }}px;
+  "
+>
+  <div class="mfi-pdp-container">
+    {% comment %} Breadcrumbs {% endcomment %}
+    {% if s.show_breadcrumbs %}
+      <nav class="mfi-pdp-breadcrumbs" aria-label="Breadcrumb">
+        {% if s.breadcrumb_1_text != blank %}
+          <a href="{{ s.breadcrumb_1_link | default: routes.root_url }}">{{ s.breadcrumb_1_text }}</a>
+        {% else %}
+          <a href="{{ routes.root_url }}">HOME</a>
+        {% endif %}
+        {% if s.breadcrumb_2_text != blank %}
+          <span class="mfi-pdp-bc-sep">/</span>
+          <a href="{{ s.breadcrumb_2_link | default: routes.all_products_collection_url }}">{{ s.breadcrumb_2_text }}</a>
+        {% endif %}
+        {% if s.breadcrumb_3_text != blank and s.breadcrumb_3_link != blank %}
+          <span class="mfi-pdp-bc-sep">/</span>
+          <a href="{{ s.breadcrumb_3_link }}">{{ s.breadcrumb_3_text }}</a>
+        {% endif %}
+        <span class="mfi-pdp-bc-sep">/</span>
+        <span class="mfi-pdp-bc-current">{{ product.title | default: s.default_title | default: 'MFI HEAVYWEIGHT TRAINING TEE' }}</span>
+      </nav>
+    {% endif %}
+
+    <div class="mfi-pdp-grid">
+      {% comment %} Left Column: Gallery {% endcomment %}
+      <div class="mfi-pdp-gallery" data-mfi-gallery>
+        <div class="mfi-pdp-main-media-wrap">
+          <div class="mfi-pdp-main-media" data-main-media-slider>
+            {% if has_real_images %}
+              {% for media in product.media %}
+                {% liquid
+                  assign mfi_media_w = media.width | default: media.preview_image.width | default: 0
+                  assign mfi_media_h = media.height | default: media.preview_image.height | default: 0
+
+                  # Request at most the native width (never advertise larger srcset slots than the source).
+                  if mfi_media_w > 0
+                    assign mfi_master_w = mfi_media_w
+                    if mfi_master_w > 1600
+                      assign mfi_master_w = 1600
+                    endif
+                  else
+                    assign mfi_master_w = 1200
+                  endif
+
+                  assign mfi_zoom_w = mfi_media_w
+                  if mfi_zoom_w == 0
+                    assign mfi_zoom_w = 2000
+                  elsif mfi_zoom_w > 2000
+                    assign mfi_zoom_w = 2000
+                  endif
+
+                  assign mfi_srcset = ''
+                  if mfi_media_w == 0 or mfi_media_w >= 400
+                    assign mfi_u = media | image_url: width: 400
+                    assign mfi_srcset = mfi_u | append: ' 400w'
+                  endif
+                  if mfi_media_w == 0 or mfi_media_w >= 600
+                    assign mfi_u = media | image_url: width: 600
+                    if mfi_srcset != blank
+                      assign mfi_srcset = mfi_srcset | append: ', '
+                    endif
+                    assign mfi_srcset = mfi_srcset | append: mfi_u | append: ' 600w'
+                  endif
+                  if mfi_media_w == 0 or mfi_media_w >= 900
+                    assign mfi_u = media | image_url: width: 900
+                    if mfi_srcset != blank
+                      assign mfi_srcset = mfi_srcset | append: ', '
+                    endif
+                    assign mfi_srcset = mfi_srcset | append: mfi_u | append: ' 900w'
+                  endif
+                  if mfi_media_w == 0 or mfi_media_w >= 1200
+                    assign mfi_u = media | image_url: width: 1200
+                    if mfi_srcset != blank
+                      assign mfi_srcset = mfi_srcset | append: ', '
+                    endif
+                    assign mfi_srcset = mfi_srcset | append: mfi_u | append: ' 1200w'
+                  endif
+                  if mfi_media_w == 0 or mfi_media_w >= 1600
+                    assign mfi_u = media | image_url: width: 1600
+                    if mfi_srcset != blank
+                      assign mfi_srcset = mfi_srcset | append: ', '
+                    endif
+                    assign mfi_srcset = mfi_srcset | append: mfi_u | append: ' 1600w'
+                  endif
+                  # Always include a native-width candidate when known.
+                  if mfi_media_w > 0
+                    assign mfi_u = media | image_url: width: mfi_media_w
+                    if mfi_srcset != blank
+                      assign mfi_srcset = mfi_srcset | append: ', '
+                    endif
+                    assign mfi_srcset = mfi_srcset | append: mfi_u | append: ' ' | append: mfi_media_w | append: 'w'
+                  endif
+                %}
+                <div
+                  class="mfi-pdp-slide{% if forloop.first %} is-active{% endif %}"
+                  data-slide-index="{{ forloop.index0 }}"
+                  data-media-id="{{ media.id }}"
+                  data-media-width="{{ mfi_media_w }}"
+                  data-media-height="{{ mfi_media_h }}"
+                  {% if media.preview_image.id %}data-image-id="{{ media.preview_image.id }}"{% endif %}
+                >
+                  <img
+                    src="{{ media | image_url: width: mfi_master_w }}"
+                    {% if mfi_srcset != blank %}srcset="{{ mfi_srcset }}"{% endif %}
+                    sizes="(min-width: 990px) 520px, min(100vw, 640px)"
+                    alt="{{ media.alt | default: product.title | escape }}"
+                    loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+                    {% if forloop.first %}fetchpriority="high"{% endif %}
+                    width="{% if mfi_media_w > 0 %}{{ mfi_media_w }}{% else %}{{ mfi_master_w }}{% endif %}"
+                    height="{% if mfi_media_h > 0 %}{{ mfi_media_h }}{% elsif media.preview_image.aspect_ratio > 0 %}{{ mfi_master_w | divided_by: media.preview_image.aspect_ratio | round }}{% else %}{{ mfi_master_w }}{% endif %}"
+                    class="mfi-pdp-main-img"
+                    data-zoom-src="{{ media | image_url: width: mfi_zoom_w }}"
+                  >
+                </div>
+              {% endfor %}
+            {% else %}
+              {% comment %} Mockup Fallback Images {% endcomment %}
+              <div class="mfi-pdp-slide is-active" data-slide-index="0">
+                <img
+                  src="{{ 'mfi-tee-main.jpg' | asset_url }}"
+                  alt="MFI Heavyweight Training Tee - Front"
+                  class="mfi-pdp-main-img"
+                  loading="eager"
+                  width="1000"
+                  height="1000"
+                  data-zoom-src="{{ 'mfi-tee-main.jpg' | asset_url }}"
+                >
+              </div>
+              <div class="mfi-pdp-slide" data-slide-index="1">
+                <img
+                  src="{{ 'mfi-tee-slide-2.jpg' | asset_url }}"
+                  alt="MFI Heavyweight Training Tee - Back"
+                  class="mfi-pdp-main-img"
+                  loading="lazy"
+                  width="1000"
+                  height="1000"
+                  data-zoom-src="{{ 'mfi-tee-slide-2.jpg' | asset_url }}"
+                >
+              </div>
+              <div class="mfi-pdp-slide" data-slide-index="2">
+                <img
+                  src="{{ 'mfi-tee-slide-3.jpg' | asset_url }}"
+                  alt="MFI Heavyweight Training Tee - Detail"
+                  class="mfi-pdp-main-img"
+                  loading="lazy"
+                  width="1000"
+                  height="1000"
+                  data-zoom-src="{{ 'mfi-tee-slide-3.jpg' | asset_url }}"
+                >
+              </div>
+              <div class="mfi-pdp-slide" data-slide-index="3">
+                <img
+                  src="{{ 'mfi-tee-slide-4.jpg' | asset_url }}"
+                  alt="MFI Heavyweight Training Tee - Lifestyle"
+                  class="mfi-pdp-main-img"
+                  loading="lazy"
+                  width="1000"
+                  height="1000"
+                  data-zoom-src="{{ 'mfi-tee-slide-4.jpg' | asset_url }}"
+                >
+              </div>
+            {% endif %}
+          </div>
+
+          {% comment %} Gallery Arrows {% endcomment %}
+          <button
+            type="button"
+            class="mfi-pdp-nav-btn mfi-pdp-nav-prev"
+            data-gallery-prev
+            aria-label="Previous image"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="mfi-pdp-nav-btn mfi-pdp-nav-next"
+            data-gallery-next
+            aria-label="Next image"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        {% comment %} Single-row horizontal thumbnail carousel — all media remain accessible {% endcomment %}
+        <div class="mfi-pdp-thumbnail-nav" data-thumbnail-nav>
+          <button
+            type="button"
+            class="mfi-pdp-thumb-strip-btn mfi-pdp-thumb-strip-btn--prev"
+            data-thumb-strip-prev
+            aria-label="Previous thumbnails"
+            hidden
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="mfi-pdp-thumbnails" data-thumbnail-strip tabindex="0" role="listbox" aria-label="Product images">
+            {% if has_real_images %}
+              {% for media in product.media %}
+                <button
+                  type="button"
+                  class="mfi-pdp-thumb{% if forloop.first %} is-active{% endif %}"
+                  data-thumb-index="{{ forloop.index0 }}"
+                  aria-label="View slide {{ forloop.index }}"
+                  role="option"
+                  {% if forloop.first %}aria-selected="true"{% else %}aria-selected="false"{% endif %}
+                >
+                  <img
+                    src="{{ media | image_url: width: 240, height: 300, crop: 'center' }}"
+                    alt="{{ media.alt | default: product.title | escape }}"
+                    loading="lazy"
+                    width="240"
+                    height="300"
+                  >
+                </button>
+              {% endfor %}
+            {% else %}
+              <button type="button" class="mfi-pdp-thumb is-active" data-thumb-index="0" aria-label="View slide 1" role="option" aria-selected="true">
+                <img src="{{ 'mfi-tee-main.jpg' | asset_url }}" alt="Front View" width="240" height="300">
+              </button>
+              <button type="button" class="mfi-pdp-thumb" data-thumb-index="1" aria-label="View slide 2" role="option" aria-selected="false">
+                <img src="{{ 'mfi-tee-slide-2.jpg' | asset_url }}" alt="Back View" width="240" height="300">
+              </button>
+              <button type="button" class="mfi-pdp-thumb" data-thumb-index="2" aria-label="View slide 3" role="option" aria-selected="false">
+                <img src="{{ 'mfi-tee-slide-3.jpg' | asset_url }}" alt="Detail View" width="240" height="300">
+              </button>
+              <button type="button" class="mfi-pdp-thumb" data-thumb-index="3" aria-label="View slide 4" role="option" aria-selected="false">
+                <img src="{{ 'mfi-tee-slide-4.jpg' | asset_url }}" alt="Lifestyle View" width="240" height="210">
+              </button>
+            {% endif %}
+          </div>
+          <button
+            type="button"
+            class="mfi-pdp-thumb-strip-btn mfi-pdp-thumb-strip-btn--next"
+            data-thumb-strip-next
+            aria-label="Next thumbnails"
+            hidden
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      {% comment %} Right Column: Product Purchase Form {% endcomment %}
+      <div class="mfi-pdp-info">
+        {% comment %} Eyebrow / Vendor {% endcomment %}
+        {% liquid
+          assign eyebrow_text = product.metafields.custom.eyebrow
+          if eyebrow_text == blank
+            assign eyebrow_text = product.metafields.descriptors.subtitle
+          endif
+          if eyebrow_text == blank and product.vendor != blank and product.vendor != 'Default'
+            assign eyebrow_text = product.vendor | upcase
+          endif
+          if eyebrow_text == blank
+            assign eyebrow_text = s.eyebrow
+          endif
+        %}
+        {% if eyebrow_text != blank %}
+          <div class="mfi-pdp-eyebrow">{{ eyebrow_text | escape }}</div>
+        {% endif %}
+
+        {% comment %} Product Title {% endcomment %}
+        <{{ title_tag }} class="mfi-pdp-title">{{ product.title | default: s.default_title | default: 'MFI HEAVYWEIGHT TRAINING TEE' }}</{{ title_tag }}>
+
+        {% comment %} Rating Line — Judge.me or real metafields only (no invented scores) {% endcomment %}
+        {% if s.show_rating %}
+          {% if s.use_judgeme_badge %}
+            <div class="mfi-pdp-rating-row mfi-pdp-judgeme-badge" data-scroll-to-reviews>
+              {% render 'judgeme_widgets', widget_type: 'judgeme_preview_badge', concierge_install: false, product: product %}
+            </div>
+          {% else %}
+            {% liquid
+              assign rating_score = product.metafields.reviews.rating.value.rating | round: 1
+              if rating_score == blank or rating_score == 0
+                assign rating_score = product.metafields.custom.rating
+              endif
+              assign reviews_count_val = product.metafields.reviews.rating_count
+              assign reviews_count_label = ''
+              if reviews_count_val != blank and reviews_count_val > 0
+                assign reviews_count_label = reviews_count_val | append: ' Reviews'
+              elsif product.metafields.custom.reviews_count != blank
+                assign reviews_count_label = product.metafields.custom.reviews_count
+              endif
+            %}
+            {% if rating_score != blank and rating_score != 0 %}
+              <a href="#mfi-reviews" class="mfi-pdp-rating-row" data-scroll-to-reviews>
+                <span class="mfi-pdp-rating-score" data-product-rating>{{ rating_score }}</span>
+                {% if reviews_count_label != blank %}
+                  <span class="mfi-pdp-rating-divider">|</span>
+                  <span class="mfi-pdp-rating-count" data-product-reviews-count>{{ reviews_count_label }}</span>
+                {% endif %}
+              </a>
+            {% endif %}
+          {% endif %}
+        {% endif %}
+
+        {% comment %} Price {% endcomment %}
+        <div class="mfi-pdp-price-row">
+          <span class="mfi-pdp-price" data-product-price>
+            {% if is_real_product and current_variant.price %}
+              {{ current_variant.price | money }}
+            {% else %}
+              {{ s.default_price | default: '$38.00' }}
+            {% endif %}
+          </span>
+          <span class="mfi-pdp-compare-price{% unless is_real_product and current_variant.compare_at_price > current_variant.price %} is-hidden{% endunless %}" data-product-compare-price>
+            {% if is_real_product and current_variant.compare_at_price > current_variant.price %}
+              {{ current_variant.compare_at_price | money }}
+            {% endif %}
+          </span>
+        </div>
+
+        {% comment %} Short Description {% endcomment %}
+        <div class="mfi-pdp-description rte">
+          {% if product.metafields.custom.short_description != blank %}
+            {{ product.metafields.custom.short_description | metafield_tag }}
+          {% elsif s.custom_description != blank %}
+            {{ s.custom_description }}
+          {% elsif product.description != blank %}
+            {{ product.description }}
+          {% else %}
+            <p>Built for demanding sessions and everyday wear. A heavyweight essential with a structured fit, soft feel, and unmistakable MFI identity.</p>
+          {% endif %}
+        </div>
+
+        {% comment %} Product Form {% endcomment %}
+        <form
+          method="post"
+          action="/cart/add"
+          id="MfiProductForm"
+          class="mfi-pdp-form"
+          enctype="multipart/form-data"
+          novalidate="novalidate"
+        >
+          <input type="hidden" name="form_type" value="product">
+          <input type="hidden" name="utf8" value="✓">
+          <input
+            type="hidden"
+            name="id"
+            value="{{ current_variant.id | default: 1 }}"
+            data-variant-id-input
+          >
+          <input
+            type="hidden"
+            name="properties[Color]"
+            value="{{ s.default_color_name | default: 'BLACK' }}"
+            data-selected-color-input
+          >
+          <input
+            type="hidden"
+            name="properties[Size]"
+            value="L"
+            data-selected-size-input
+          >
+
+          {% comment %}
+            VARIANTS LOGIC:
+            Rule: "aur varints funtionality bhi complete hon aur agr hon tu show agr nhi tu na show hon"
+            1. If product has ONLY default variant (no variants set) -> DO NOT SHOW option pickers.
+            2. If product has real variants -> loop through options_with_values dynamically.
+            3. If mockup mode (product empty) -> show default MFI Color and Size pickers.
+          {% endcomment %}
+          {% if is_real_product and product.has_only_default_variant %}
+            {% comment %} Single variant product: variant pickers hidden completely {% endcomment %}
+          {% elsif has_variants %}
+            {% for option in product.options_with_values %}
+              {% assign opt_idx = forloop.index0 %}
+              {% assign opt_name_down = option.name | downcase %}
+              {% if opt_name_down contains 'color' or opt_name_down contains 'colour' %}
+                <div class="mfi-pdp-swatches-group" data-option-group="color" data-option-index="{{ opt_idx }}">
+                  <div class="mfi-pdp-option-header">
+                    <span class="mfi-pdp-option-title">{{ option.name | upcase }} &mdash; <strong data-selected-color-label>{{ option.selected_value | upcase }}</strong></span>
+                  </div>
+                  <div class="mfi-pdp-swatches-list" role="radiogroup" aria-label="{{ option.name }} Selection">
+                    {% for value in option.values %}
+                      {% capture mfi_swatch_meta %}{% render 'mfi-resolve-swatch-color', color: value, option_value: value %}{% endcapture %}
+                      {% assign mfi_swatch_parts = mfi_swatch_meta | strip | split: '|' %}
+                      {% assign mfi_swatch_hex = mfi_swatch_parts[0] %}
+                      {% assign mfi_swatch_source = mfi_swatch_parts[1] %}
+                      {% assign mfi_swatch_unresolved = mfi_swatch_parts[2] %}
+                      <button
+                        type="button"
+                        class="mfi-pdp-swatch{% if option.selected_value == value %} is-selected{% endif %}{% if mfi_swatch_unresolved == '1' %} mfi-pdp-swatch--unresolved{% endif %}"
+                        data-color-name="{{ value | escape }}"
+                        data-option-index="{{ opt_idx }}"
+                        data-option-value="{{ value | escape }}"
+                        data-swatch-hex="{{ mfi_swatch_hex }}"
+                        data-swatch-source="{{ mfi_swatch_source }}"
+                        aria-label="{{ value | escape }}"
+                        aria-checked="{% if option.selected_value == value %}true{% else %}false{% endif %}"
+                        role="radio"
+                        title="{{ value | escape }}"
+                      >
+                        <span
+                          class="mfi-pdp-swatch-circle"
+                          style="background-color: {{ mfi_swatch_hex }};{% if mfi_swatch_hex == '#ffffff' or mfi_swatch_hex == '#fff' %} border: 1px solid #d4d4d4;{% elsif mfi_swatch_unresolved == '1' %} border: 1px dashed #9a9590;{% endif %}"
+                        ></span>
+                      </button>
+                    {% endfor %}
+                  </div>
+                </div>
+              {% elsif opt_name_down contains 'size' %}
+                <div class="mfi-pdp-sizes-group" data-option-group="size" data-option-index="{{ opt_idx }}">
+                  <div class="mfi-pdp-option-header mfi-pdp-size-header">
+                    <span class="mfi-pdp-option-title">{{ option.name | upcase }}</span>
+                    <button type="button" class="mfi-pdp-size-guide-btn" data-open-size-guide>
+                      {{ s.size_guide_label | default: 'SIZE GUIDE' }}
+                    </button>
+                  </div>
+                  <div class="mfi-pdp-sizes-list" role="radiogroup" aria-label="{{ option.name }} Selection">
+                    {% for value in option.values %}
+                      <button
+                        type="button"
+                        class="mfi-pdp-size-btn{% if option.selected_value == value %} is-selected{% endif %}"
+                        data-size-value="{{ value | escape }}"
+                        data-option-index="{{ opt_idx }}"
+                        data-option-value="{{ value | escape }}"
+                        role="radio"
+                        aria-checked="{% if option.selected_value == value %}true{% else %}false{% endif %}"
+                      >
+                        {{ value | escape }}
+                      </button>
+                    {% endfor %}
+                  </div>
+                </div>
+              {% else %}
+                <div class="mfi-pdp-sizes-group" data-option-group="generic" data-option-index="{{ opt_idx }}">
+                  <div class="mfi-pdp-option-header">
+                    <span class="mfi-pdp-option-title">{{ option.name | upcase }}</span>
+                  </div>
+                  <div class="mfi-pdp-sizes-list" role="radiogroup" aria-label="{{ option.name }} Selection">
+                    {% for value in option.values %}
+                      <button
+                        type="button"
+                        class="mfi-pdp-size-btn{% if option.selected_value == value %} is-selected{% endif %}"
+                        data-option-index="{{ opt_idx }}"
+                        data-option-value="{{ value | escape }}"
+                        role="radio"
+                        aria-checked="{% if option.selected_value == value %}true{% else %}false{% endif %}"
+                      >
+                        {{ value | escape }}
+                      </button>
+                    {% endfor %}
+                  </div>
+                </div>
+              {% endif %}
+            {% endfor %}
+          {% else %}
+            {% comment %} Mockup Fallback Options {% endcomment %}
+            <div class="mfi-pdp-swatches-group" data-option-group="color" data-option-index="0">
+              <div class="mfi-pdp-option-header">
+                <span class="mfi-pdp-option-title">{{ s.color_label | default: 'COLOR' }} &mdash; <strong data-selected-color-label>{{ s.default_color_name | default: 'BLACK' }}</strong></span>
+              </div>
+              <div class="mfi-pdp-swatches-list" role="radiogroup" aria-label="Color Selection">
+                {% capture mfi_swatch_meta %}{% render 'mfi-resolve-swatch-color', color: 'Black' %}{% endcapture %}
+                {% assign mfi_swatch_parts = mfi_swatch_meta | strip | split: '|' %}
+                {% assign mfi_mock_hex_black = mfi_swatch_parts[0] %}
+                {% capture mfi_swatch_meta %}{% render 'mfi-resolve-swatch-color', color: 'Heather Grey' %}{% endcapture %}
+                {% assign mfi_swatch_parts = mfi_swatch_meta | strip | split: '|' %}
+                {% assign mfi_mock_hex_grey = mfi_swatch_parts[0] %}
+                {% capture mfi_swatch_meta %}{% render 'mfi-resolve-swatch-color', color: 'White' %}{% endcapture %}
+                {% assign mfi_swatch_parts = mfi_swatch_meta | strip | split: '|' %}
+                {% assign mfi_mock_hex_white = mfi_swatch_parts[0] %}
+                <button
+                  type="button"
+                  class="mfi-pdp-swatch is-selected"
+                  data-color-name="BLACK"
+                  data-option-index="0"
+                  data-option-value="BLACK"
+                  aria-label="Color Black"
+                  aria-checked="true"
+                  role="radio"
+                >
+                  <span class="mfi-pdp-swatch-circle" style="background-color: {{ mfi_mock_hex_black }};"></span>
+                </button>
+                <button
+                  type="button"
+                  class="mfi-pdp-swatch"
+                  data-color-name="HEATHER GREY"
+                  data-option-index="0"
+                  data-option-value="HEATHER GREY"
+                  aria-label="Color Heather Grey"
+                  aria-checked="false"
+                  role="radio"
+                >
+                  <span class="mfi-pdp-swatch-circle" style="background-color: {{ mfi_mock_hex_grey }};"></span>
+                </button>
+                <button
+                  type="button"
+                  class="mfi-pdp-swatch"
+                  data-color-name="WHITE"
+                  data-option-index="0"
+                  data-option-value="WHITE"
+                  aria-label="Color White"
+                  aria-checked="false"
+                  role="radio"
+                >
+                  <span class="mfi-pdp-swatch-circle" style="background-color: {{ mfi_mock_hex_white }};{% if mfi_mock_hex_white == '#ffffff' or mfi_mock_hex_white == '#fff' %} border: 1px solid #d4d4d4;{% endif %}"></span>
+                </button>
+              </div>
+            </div>
+
+            <div class="mfi-pdp-sizes-group" data-option-group="size" data-option-index="1">
+              <div class="mfi-pdp-option-header mfi-pdp-size-header">
+                <span class="mfi-pdp-option-title">{{ s.size_label | default: 'SELECT SIZE' }}</span>
+                <button type="button" class="mfi-pdp-size-guide-btn" data-open-size-guide>
+                  {{ s.size_guide_label | default: 'SIZE GUIDE' }}
+                </button>
+              </div>
+              <div class="mfi-pdp-sizes-list" role="radiogroup" aria-label="Size Selection">
+                {% assign sizes_array = s.size_options | default: 'S, M, L, XL, XXL' | split: ',' %}
+                {% for sz in sizes_array %}
+                  {% assign clean_sz = sz | strip %}
+                  <button
+                    type="button"
+                    class="mfi-pdp-size-btn{% if clean_sz == 'L' %} is-selected{% endif %}"
+                    data-size-value="{{ clean_sz }}"
+                    data-option-index="1"
+                    data-option-value="{{ clean_sz }}"
+                    role="radio"
+                    aria-checked="{% if clean_sz == 'L' %}true{% else %}false{% endif %}"
+                  >
+                    {{ clean_sz }}
+                  </button>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+
+          {% comment %} FIT GUIDANCE NOTE {% endcomment %}
+          {% liquid
+            assign fit_note_val = product.metafields.custom.fit_note | default: s.fit_note
+          %}
+          {% if fit_note_val != blank %}
+            <div class="mfi-pdp-fit-note">{{ fit_note_val | escape }}</div>
+          {% endif %}
+
+          {% comment %} QUANTITY & ADD TO CART ROW {% endcomment %}
+          <div class="mfi-pdp-actions-row">
+            <div class="mfi-pdp-qty-wrap">
+              <button type="button" class="mfi-pdp-qty-btn" data-qty-minus aria-label="Decrease quantity">&minus;</button>
+              <input
+                type="number"
+                name="quantity"
+                value="1"
+                min="1"
+                max="99"
+                class="mfi-pdp-qty-input"
+                data-qty-input
+                aria-label="Quantity"
+              >
+              <button type="button" class="mfi-pdp-qty-btn" data-qty-plus aria-label="Increase quantity">&#43;</button>
+            </div>
+
+            <button
+              type="submit"
+              name="add"
+              class="mfi-pdp-atc-btn{% if is_real_product and current_variant.available == false %} is-disabled{% endif %}"
+              data-atc-button
+              data-label-available="{{ s.atc_text_label | default: 'ADD TO CART' }}"
+              {% if is_real_product and current_variant.available == false %}disabled{% endif %}
+            >
+              <span class="mfi-pdp-atc-text">
+                {%- if is_real_product and current_variant.available == false -%}
+                  SOLD OUT
+                {%- else -%}
+                  {{ s.atc_text_label | default: 'ADD TO CART' }}
+                {%- endif -%}
+              </span>
+              <span class="mfi-pdp-spinner" aria-hidden="true"></span>
+            </button>
+          </div>
+
+          {% comment %} BUY IT NOW BUTTON {% endcomment %}
+          <div class="mfi-pdp-bin-wrap">
+            <button
+              type="button"
+              class="mfi-pdp-bin-btn{% if is_real_product and current_variant.available == false %} is-disabled{% endif %}"
+              data-buy-it-now
+              {% if is_real_product and current_variant.available == false %}style="display:none;"{% endif %}
+            >
+              {{ s.bin_text_label | default: 'BUY IT NOW' }}
+            </button>
+          </div>
+        </form>
+
+        {% comment %} MICRO-ACCORDIONS (Trust Group) {% endcomment %}
+        <div class="mfi-pdp-trust-accordions">
+          {% liquid
+            assign trust_1_body = product.metafields.custom.shipping_information | default: s.trust_1_content
+            assign trust_2_body = product.metafields.custom.returns_policy | default: s.trust_2_content
+            assign trust_3_body = product.metafields.custom.security_guarantee | default: s.trust_3_content
+          %}
+          {% if s.trust_1_title != blank %}
+            <div class="mfi-pdp-acc-item" data-accordion>
+              <button type="button" class="mfi-pdp-acc-trigger" aria-expanded="false">
+                <span class="mfi-pdp-acc-title-bold">{{ s.trust_1_title | escape }}</span>
+                <span class="mfi-pdp-acc-icon" aria-hidden="true">&#43;</span>
+              </button>
+              <div class="mfi-pdp-acc-panel">
+                <div class="mfi-pdp-acc-body rte">{{ trust_1_body }}</div>
+              </div>
+            </div>
+          {% endif %}
+
+          {% if s.trust_2_title != blank %}
+            <div class="mfi-pdp-acc-item" data-accordion>
+              <button type="button" class="mfi-pdp-acc-trigger" aria-expanded="false">
+                <span class="mfi-pdp-acc-title-bold">{{ s.trust_2_title | escape }}</span>
+                <span class="mfi-pdp-acc-icon" aria-hidden="true">&#43;</span>
+              </button>
+              <div class="mfi-pdp-acc-panel">
+                <div class="mfi-pdp-acc-body rte">{{ trust_2_body }}</div>
+              </div>
+            </div>
+          {% endif %}
+
+          {% if s.trust_3_title != blank %}
+            <div class="mfi-pdp-acc-item" data-accordion>
+              <button type="button" class="mfi-pdp-acc-trigger" aria-expanded="false">
+                <span class="mfi-pdp-acc-title-bold">{{ s.trust_3_title | escape }}</span>
+                <span class="mfi-pdp-acc-icon" aria-hidden="true">&#43;</span>
+              </button>
+              <div class="mfi-pdp-acc-panel">
+                <div class="mfi-pdp-acc-body rte">{{ trust_3_body }}</div>
+              </div>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="mfi-pdp-divider"></div>
+
+        {% comment %} MAIN DETAIL ACCORDIONS (Product Specs Group) {% endcomment %}
+        <div class="mfi-pdp-main-accordions">
+          {% for block in section.blocks %}
+            {% if block.type == 'accordion' %}
+              {% liquid
+                assign block_title_down = block.settings.title | downcase
+                assign block_body = block.settings.content
+                if block_title_down contains 'detail' and product.metafields.custom.details != blank
+                  assign block_body = product.metafields.custom.details | metafield_tag
+                elsif block_title_down contains 'fit' and product.metafields.custom.fit_and_size != blank
+                  assign block_body = product.metafields.custom.fit_and_size | metafield_tag
+                elsif block_title_down contains 'fabric' or block_title_down contains 'care' or block_title_down contains 'material'
+                  if product.metafields.custom.fabric_and_care != blank
+                    assign block_body = product.metafields.custom.fabric_and_care | metafield_tag
+                  elsif product.metafields.custom.materials != blank
+                    assign block_body = product.metafields.custom.materials | metafield_tag
+                  endif
+                elsif block_title_down contains 'shipping' or block_title_down contains 'return'
+                  if product.metafields.custom.shipping_and_returns != blank
+                    assign block_body = product.metafields.custom.shipping_and_returns | metafield_tag
+                  endif
+                endif
+              %}
+              <div class="mfi-pdp-acc-item mfi-pdp-acc-item--bold" data-accordion {{ block.shopify_attributes }}>
+                <button type="button" class="mfi-pdp-acc-trigger" aria-expanded="false">
+                  <span class="mfi-pdp-acc-title-bold">{{ block.settings.title | escape }}</span>
+                  <span class="mfi-pdp-acc-icon" aria-hidden="true">&#43;</span>
+                </button>
+                <div class="mfi-pdp-acc-panel">
+                  <div class="mfi-pdp-acc-body rte">{{ block_body }}</div>
+                </div>
+              </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% comment %} SIZE GUIDE MODAL {% endcomment %}
+  {% liquid
+    assign sg_heading = product.metafields.custom.size_guide_heading | default: s.size_guide_heading | default: 'SIZE GUIDE'
+    assign sg_intro = product.metafields.custom.size_guide_intro | default: s.size_guide_intro | default: 'All measurements are provided in inches. For athletic/relaxed look, choose your standard size.'
+    assign sg_tip = product.metafields.custom.size_guide_tip | default: s.size_guide_tip | default: "Model is 6'1, 215 lbs wearing size Large. If you prefer a tighter pump-cover fit, stick to your normal size, or if you want an ultra-oversized drape, size up one."
+    assign sg_custom_chart = product.metafields.custom.size_guide_chart | default: product.metafields.custom.size_guide
+  %}
+  <div class="mfi-pdp-modal" id="MfiSizeGuideModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="MfiSizeGuideTitle">
+    <div class="mfi-pdp-modal-overlay" data-close-size-guide></div>
+    <div class="mfi-pdp-modal-content">
+      <div class="mfi-pdp-modal-header">
+        <h2 id="MfiSizeGuideTitle" class="mfi-pdp-modal-title">{{ sg_heading | escape }}</h2>
+        <button type="button" class="mfi-pdp-modal-close" data-close-size-guide aria-label="Close size guide">&times;</button>
+      </div>
+      <div class="mfi-pdp-modal-body">
+        <p class="mfi-pdp-sg-intro">{{ sg_intro | escape }}</p>
+        {% if sg_custom_chart != blank %}
+          <div class="mfi-pdp-sg-custom rte">{{ sg_custom_chart }}</div>
+        {% else %}
+          <div class="mfi-pdp-sg-table-wrap">
+            <table class="mfi-pdp-sg-table">
+              <thead>
+                <tr>
+                  <th>SIZE</th>
+                  <th>CHEST (IN)</th>
+                  <th>LENGTH (IN)</th>
+                  <th>SLEEVE (IN)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>S</strong></td><td>38 - 40</td><td>29.0</td><td>8.5</td></tr>
+                <tr><td><strong>M</strong></td><td>40 - 42</td><td>30.0</td><td>9.0</td></tr>
+                <tr><td><strong>L</strong></td><td>44 - 46</td><td>31.0</td><td>9.5</td></tr>
+                <tr><td><strong>XL</strong></td><td>48 - 50</td><td>32.0</td><td>10.0</td></tr>
+                <tr><td><strong>XXL</strong></td><td>52 - 54</td><td>33.0</td><td>10.5</td></tr>
+              </tbody>
+            </table>
+          </div>
+        {% endif %}
+        <div class="mfi-pdp-sg-footer">
+          <div class="mfi-pdp-sg-tip">
+            <strong>FIT TIP:</strong> {{ sg_tip | escape }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if is_real_product and has_variants %}
+    <script type="application/json" data-product-variants-json>
+      {{ product.variants | json }}
+    </script>
+  {% endif %}
+
+  {% comment %} LIGHTBOX ZOOM MODAL {% endcomment %}
+  <div class="mfi-pdp-modal mfi-pdp-lightbox" id="MfiLightboxModal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="mfi-pdp-modal-overlay" data-close-lightbox></div>
+    <div class="mfi-pdp-lightbox-content">
+      <button type="button" class="mfi-pdp-modal-close" data-close-lightbox aria-label="Close image">&times;</button>
+      <img src="{{ 'mfi-tee-main.jpg' | asset_url }}" alt="Zoomed product view" width="1200" height="1200" class="mfi-pdp-lightbox-img" data-lightbox-img>
+    </div>
+  </div>
+</section>
+
+<style>
+  #MfiMainProduct-{{ section.id }},
+  [data-mfi-pdp-section] {
+    background-color: var(--mfi-pdp-bg);
+    color: var(--mfi-pdp-text);
+    padding-top: var(--mfi-pdp-pt);
+    padding-bottom: var(--mfi-pdp-pb);
+    font-family: inherit;
+  }
+  .mfi-pdp-container {
+    max-width: var(--mfi-pdp-max-w);
+    margin: 0 auto;
+    padding: 0 28px;
+  }
+  /* Breadcrumbs */
+  .mfi-pdp-breadcrumbs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #222222;
+    margin-bottom: 24px;
+  }
+  .mfi-pdp-breadcrumbs a {
+    color: #333333;
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+  .mfi-pdp-breadcrumbs a:hover {
+    color: var(--mfi-pdp-accent);
+  }
+  .mfi-pdp-bc-sep {
+    color: #777777;
+    margin: 0 2px;
+  }
+  .mfi-pdp-bc-current {
+    color: var(--mfi-pdp-accent);
+    font-weight: 800;
+  }
+
+  /* Grid Layout */
+  .mfi-pdp-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 520px) minmax(0, 1fr);
+    gap: 48px;
+    align-items: flex-start;
+  }
+
+  /* Gallery */
+  .mfi-pdp-gallery {
+    position: sticky;
+    top: 24px;
+    max-width: 520px;
+    width: 100%;
+  }
+  .mfi-pdp-main-media-wrap {
+    position: relative;
+    width: 100%;
+    max-height: none;
+    aspect-ratio: 4 / 5;
+    background-color: #f2f2f2;
+    overflow: hidden;
+  }
+  .mfi-pdp-main-media {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  .mfi-pdp-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease-in-out;
+  }
+  .mfi-pdp-slide.is-active {
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+  }
+  .mfi-pdp-main-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+    cursor: zoom-in;
+  }
+  .mfi-pdp-slide[data-slide-index="2"] .mfi-pdp-main-img {
+    object-position: center center;
+  }
+  .mfi-pdp-slide[data-slide-index="3"] .mfi-pdp-main-img {
+    object-position: center 20%;
+  }
+  .mfi-pdp-nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: rgba(0, 0, 0, 0.65);
+    color: #ffffff;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 5;
+    transition: background-color 0.2s ease, transform 0.15s ease;
+  }
+  .mfi-pdp-nav-btn svg {
+    pointer-events: none;
+  }
+  .mfi-pdp-nav-btn:hover {
+    background-color: rgba(0, 0, 0, 0.9);
+    transform: translateY(-50%) scale(1.08);
+  }
+  .mfi-pdp-nav-prev { left: 16px; }
+  .mfi-pdp-nav-next { right: 16px; }
+
+  /* Thumbnails — single horizontal carousel (all breakpoints) */
+  .mfi-pdp-thumbnail-nav {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    margin-top: 12px;
+  }
+  .mfi-pdp-thumbnails {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .mfi-pdp-thumbnails::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  .mfi-pdp-thumb {
+    flex: 0 0 calc((100% - 40px) / 5);
+    width: calc((100% - 40px) / 5);
+    max-width: 85px;
+    min-width: 70px;
+    aspect-ratio: 1 / 1;
+    background-color: #f2f2f2;
+    border: 2px solid transparent;
+    padding: 0;
+    cursor: pointer;
+    overflow: hidden;
+    position: relative;
+    scroll-snap-align: start;
+    transition: border-color 0.15s ease;
+  }
+  .mfi-pdp-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+    pointer-events: none;
+    transition: transform 0.2s ease;
+  }
+  .mfi-pdp-thumb:nth-child(3) img {
+    object-position: center center;
+  }
+  .mfi-pdp-thumb:nth-child(4) img {
+    object-position: center 20%;
+  }
+  .mfi-pdp-thumb:hover img {
+    transform: scale(1.05);
+  }
+  .mfi-pdp-thumb.is-active {
+    border-color: #000000;
+  }
+  .mfi-pdp-thumb:hover:not(.is-active) {
+    border-color: #999999;
+  }
+  .mfi-pdp-thumb-strip-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(17, 17, 17, 0.72);
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.2s ease, opacity 0.2s ease;
+  }
+  .mfi-pdp-thumb-strip-btn--prev { left: 4px; }
+  .mfi-pdp-thumb-strip-btn--next { right: 4px; }
+  .mfi-pdp-thumb-strip-btn:hover { background: rgba(17, 17, 17, 0.9); }
+  .mfi-pdp-thumb-strip-btn[hidden] { display: none !important; }
+  .mfi-pdp-thumbnail-nav.is-scrollable .mfi-pdp-thumbnails {
+    padding-inline: 30px;
+  }
+
+  /* Product Details Column */
+  .mfi-pdp-info {
+    display: flex;
+    flex-direction: column;
+    text-align: var(--mfi-pdp-text-align, left);
+  }
+  .mfi-pdp-eyebrow {
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #777777;
+    margin-bottom: 8px;
+    text-align: inherit;
+  }
+  .mfi-pdp-title {
+    font-size: var(--mfi-pdp-title-size, 36px);
+    line-height: 1.05;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    margin: 0 0 10px;
+    color: #000000;
+    font-family: inherit;
+    text-align: inherit;
+  }
+  .mfi-pdp-rating-row {
+    display: inline-flex;
+    align-items: center;
+    justify-content: var(--mfi-pdp-flex-align, flex-start);
+    gap: 8px;
+    font-size: 13px;
+    color: #111111;
+    text-decoration: none;
+    margin-bottom: 14px;
+    cursor: pointer;
+  }
+  .mfi-pdp-stars {
+    color: var(--mfi-pdp-accent);
+    letter-spacing: 2px;
+    font-size: 15px;
+    display: flex;
+  }
+  .mfi-pdp-rating-score {
+    font-weight: 850;
+  }
+  .mfi-pdp-rating-divider {
+    color: #ccc;
+  }
+  .mfi-pdp-rating-count {
+    color: #444;
+    font-weight: 600;
+  }
+  .mfi-pdp-rating-row:hover .mfi-pdp-rating-count {
+    text-decoration: underline;
+    color: var(--mfi-pdp-accent);
+  }
+  .mfi-pdp-judgeme-badge .jdgm-star {
+    color: var(--mfi-pdp-accent, #ce3635) !important;
+  }
+  .mfi-pdp-judgeme-badge .jdgm-prev-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+  .mfi-pdp-judgeme-badge .jdgm-prev-badge__text {
+    font-weight: 600 !important;
+    color: #444444 !important;
+    font-size: 13px !important;
+  }
+
+  .mfi-pdp-price-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: var(--mfi-pdp-flex-align, flex-start);
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .mfi-pdp-price {
+    font-size: 26px;
+    font-weight: 900;
+    color: #000000;
+    letter-spacing: -0.02em;
+  }
+  .mfi-pdp-compare-price {
+    font-size: 18px;
+    color: #888;
+    text-decoration: line-through;
+  }
+  .mfi-pdp-description {
+    font-size: var(--mfi-pdp-body-size, 14px);
+    line-height: 1.55;
+    color: #444444;
+    margin-bottom: 22px;
+    text-align: inherit;
+  }
+  .mfi-pdp-description p { margin: 0; }
+
+  /* Option Groups */
+  .mfi-pdp-swatches-group,
+  .mfi-pdp-sizes-group {
+    margin-bottom: 18px;
+  }
+  .mfi-pdp-option-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    color: #111111;
+  }
+  .mfi-pdp-size-guide-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--mfi-pdp-accent);
+    cursor: pointer;
+    text-decoration: none;
+    transition: opacity 0.15s ease;
+  }
+  .mfi-pdp-size-guide-btn:hover {
+    text-decoration: underline;
+    opacity: 0.85;
+  }
+
+  /* Swatches */
+  .mfi-pdp-swatches-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    justify-content: var(--mfi-pdp-flex-align, flex-start);
+  }
+  .mfi-pdp-swatch {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: transform 0.15s ease;
+  }
+  .mfi-pdp-swatch:focus {
+    outline: none;
+  }
+  .mfi-pdp-swatch:focus-visible {
+    outline: 2px solid #111111;
+    outline-offset: 4px;
+  }
+  .mfi-pdp-swatch-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: block;
+    transition: box-shadow 0.15s ease;
+  }
+  @media screen and (max-width: 749px) {
+    .mfi-pdp-swatch-circle {
+      width: 34px;
+      height: 34px;
+    }
+  }
+  .mfi-pdp-swatch.is-selected .mfi-pdp-swatch-circle {
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px #111111;
+  }
+  .mfi-pdp-swatch--unresolved .mfi-pdp-swatch-circle {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 3px,
+      rgba(0, 0, 0, 0.12) 3px,
+      rgba(0, 0, 0, 0.12) 6px
+    );
+  }
+  .mfi-pdp-swatch.is-unavailable .mfi-pdp-swatch-circle,
+  .mfi-pdp-size-btn.is-unavailable {
+    opacity: 0.38;
+    position: relative;
+  }
+  .mfi-pdp-swatch.is-unavailable .mfi-pdp-swatch-circle::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: linear-gradient(
+      to top right,
+      transparent calc(50% - 1px),
+      rgba(17, 17, 17, 0.55) 50%,
+      transparent calc(50% + 1px)
+    );
+  }
+  .mfi-pdp-swatch.is-unavailable {
+    position: relative;
+  }
+  .mfi-pdp-size-btn.is-unavailable {
+    text-decoration: line-through;
+    cursor: pointer;
+  }
+
+  /* Sizes */
+  .mfi-pdp-sizes-list {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  .mfi-pdp-size-btn {
+    background-color: #ffffff;
+    color: #111111;
+    border: 1px solid #d4d4d4;
+    padding: 9px 0;
+    font-size: 13px;
+    font-weight: 750;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    border-radius: 2px;
+  }
+  .mfi-pdp-size-btn:hover {
+    border-color: #000000;
+  }
+  .mfi-pdp-size-btn.is-selected {
+    background-color: #000000;
+    color: #ffffff;
+    border-color: #000000;
+  }
+
+  /* Fit Note */
+  .mfi-pdp-fit-note {
+    font-size: 12px;
+    color: #666;
+    margin-top: -6px;
+    margin-bottom: 22px;
+  }
+
+  /* Quantity and ATC Row */
+  .mfi-pdp-actions-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .mfi-pdp-qty-wrap {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #d4d4d4;
+    background-color: #ffffff;
+    height: 48px;
+    flex-shrink: 0;
+    width: 110px;
+    justify-content: space-between;
+  }
+  .mfi-pdp-qty-btn {
+    width: 34px;
+    height: 100%;
+    background: none;
+    border: none;
+    font-size: 18px;
+    font-weight: 600;
+    color: #111;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s ease;
+  }
+  .mfi-pdp-qty-btn:hover {
+    background-color: #f2f2f2;
+  }
+  .mfi-pdp-qty-input {
+    width: 40px;
+    height: 100%;
+    border: none;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 750;
+    color: #111;
+    -moz-appearance: textfield;
+  }
+  .mfi-pdp-qty-input::-webkit-outer-spin-button,
+  .mfi-pdp-qty-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .mfi-pdp-atc-btn {
+    flex: 1;
+    height: 48px;
+    background-color: var(--mfi-pdp-btn-bg);
+    color: var(--mfi-pdp-btn-text);
+    border: none;
+    font-size: 13px;
+    font-weight: 850;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+  }
+  .mfi-pdp-atc-btn:hover {
+    background-color: #222222;
+  }
+  .mfi-pdp-atc-btn:active {
+    transform: scale(0.99);
+  }
+  .mfi-pdp-atc-btn:disabled,
+  .mfi-pdp-atc-btn.is-disabled {
+    background-color: #d8d8d8;
+    color: #777777;
+    cursor: not-allowed;
+    opacity: 0.75;
+  }
+  .mfi-pdp-compare-price.is-hidden {
+    display: none;
+  }
+  .mfi-pdp-spinner {
+    display: none;
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: mfi-spin 0.6s linear infinite;
+    position: absolute;
+  }
+  .mfi-pdp-atc-btn.is-loading .mfi-pdp-atc-text {
+    opacity: 0;
+  }
+  .mfi-pdp-atc-btn.is-loading .mfi-pdp-spinner {
+    display: block;
+  }
+  @keyframes mfi-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Buy It Now */
+  .mfi-pdp-bin-wrap {
+    margin-bottom: 22px;
+  }
+  .mfi-pdp-bin-btn {
+    width: 100%;
+    height: 46px;
+    background-color: var(--mfi-pdp-bin-bg);
+    color: var(--mfi-pdp-bin-text);
+    border: 1px solid #dcdcdc;
+    font-size: 12.5px;
+    font-weight: 850;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .mfi-pdp-bin-btn:hover {
+    background-color: #e5e5e5;
+    border-color: #c4c4c4;
+  }
+
+  /* Accordions */
+  .mfi-pdp-acc-item {
+    border-bottom: 1px solid #e0deda;
+  }
+  .mfi-pdp-acc-trigger {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: none;
+    border: none;
+    padding: 13px 0;
+    font-size: 12.5px;
+    font-weight: 850;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #000000 !important;
+    cursor: pointer;
+    text-align: left;
+    transition: color 0.15s ease;
+  }
+  .mfi-pdp-acc-trigger span,
+  .mfi-pdp-acc-title-bold {
+    color: #000000 !important;
+    font-weight: 850 !important;
+    letter-spacing: 0.05em;
+  }
+  .mfi-pdp-acc-trigger:hover,
+  .mfi-pdp-acc-trigger:hover span {
+    color: #000000 !important;
+  }
+  .mfi-pdp-acc-icon {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+    color: #000000 !important;
+    transition: transform 0.2s ease;
+  }
+  .mfi-pdp-acc-panel {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.25s ease-out;
+  }
+  .mfi-pdp-acc-body {
+    padding: 0 0 16px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #333333;
+  }
+  .mfi-pdp-acc-item.is-open .mfi-pdp-acc-trigger,
+  .mfi-pdp-acc-item.is-open .mfi-pdp-acc-trigger span {
+    color: #000000 !important;
+  }
+  .mfi-pdp-acc-item.is-open .mfi-pdp-acc-icon {
+    transform: rotate(45deg);
+    color: #000000 !important;
+  }
+
+  .mfi-pdp-divider {
+    display: none;
+  }
+
+  .mfi-pdp-main-accordions {
+    margin-top: 24px;
+  }
+
+  .mfi-pdp-acc-item--bold .mfi-pdp-acc-trigger {
+    font-size: 12.5px;
+    font-weight: 850;
+    letter-spacing: 0.05em;
+    color: #000000 !important;
+  }
+
+  /* Modals */
+  .mfi-pdp-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .mfi-pdp-modal.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .mfi-pdp-modal-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.65);
+    backdrop-filter: blur(2px);
+  }
+  .mfi-pdp-modal-content {
+    position: relative;
+    background: #ffffff;
+    max-width: 640px;
+    width: 100%;
+    z-index: 2;
+    padding: 32px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+  }
+  .mfi-pdp-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #111;
+    padding-bottom: 12px;
+  }
+  .mfi-pdp-modal-title {
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin: 0;
+    color: #111;
+  }
+  .mfi-pdp-modal-close {
+    background: none;
+    border: none;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+    color: #333;
+  }
+  .mfi-pdp-sg-intro {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 16px;
+  }
+  .mfi-pdp-sg-table-wrap {
+    overflow-x: auto;
+    margin-bottom: 20px;
+  }
+  .mfi-pdp-sg-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    text-align: left;
+  }
+  .mfi-pdp-sg-table th {
+    background-color: #f4f4f4;
+    padding: 10px 14px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid #ddd;
+  }
+  .mfi-pdp-sg-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #eee;
+  }
+  .mfi-pdp-sg-tip {
+    font-size: 12.5px;
+    line-height: 1.5;
+    background-color: #f9f9f9;
+    padding: 12px 16px;
+    border-left: 3px solid var(--mfi-pdp-accent);
+    color: #444;
+  }
+
+  /* Lightbox */
+  .mfi-pdp-lightbox .mfi-pdp-lightbox-content {
+    position: relative;
+    max-width: 90vw;
+    max-height: 90vh;
+    z-index: 2;
+  }
+  .mfi-pdp-lightbox-img {
+    max-width: 100%;
+    max-height: 90vh;
+    object-fit: contain;
+    display: block;
+  }
+  .mfi-pdp-lightbox .mfi-pdp-modal-close {
+    position: absolute;
+    top: -40px;
+    right: 0;
+    color: #ffffff;
+    font-size: 32px;
+  }
+
+  /* Mobile Responsive */
+  @media (max-width: 899px) {
+    #MfiMainProduct-{{ section.id }},
+    [data-mfi-pdp-section] {
+      padding-top: var(--mfi-pdp-pt-m);
+      padding-bottom: var(--mfi-pdp-pb-m);
+    }
+    .mfi-pdp-container {
+      padding: 0 16px;
+    }
+    .mfi-pdp-grid {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+    .mfi-pdp-gallery {
+      position: static;
+    }
+    .mfi-pdp-title {
+      font-size: var(--mfi-pdp-title-size-m, 26px);
+    }
+    .mfi-pdp-modal-content {
+      padding: 24px 18px;
+    }
+  }
+
+  /* Mobile only: compact gallery + single-row thumbnail carousel.
+     Tall empty space came from aspect-ratio: 4/5 (~1.25× width) with cover fill. */
+  @media (max-width: 749px) {
+    .mfi-pdp-grid,
+    .mfi-pdp-gallery,
+    .mfi-pdp-main-media-wrap,
+    .mfi-pdp-main-media,
+    .mfi-pdp-slide {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .mfi-pdp-gallery {
+      width: 100%;
+    }
+    .mfi-pdp-main-media-wrap {
+      /* Square frame matching 1200×1200 apparel assets; replaces tall 4/5. */
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      height: auto;
+      margin-inline: auto;
+      background-color: #f5f5f5;
+      overflow: hidden;
+    }
+    .mfi-pdp-main-img {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      object-position: center center;
+    }
+    .mfi-pdp-slide[data-slide-index="2"] .mfi-pdp-main-img,
+    .mfi-pdp-slide[data-slide-index="3"] .mfi-pdp-main-img {
+      object-position: center center;
+    }
+    .mfi-pdp-nav-btn {
+      width: 40px;
+      height: 40px;
+    }
+
+    .mfi-pdp-thumbnail-nav {
+      margin-top: 14px;
+    }
+    .mfi-pdp-thumbnails {
+      gap: 8px;
+    }
+    .mfi-pdp-thumb {
+      flex: 0 0 68px;
+      width: 68px;
+      max-width: 72px;
+      min-width: 60px;
+    }
+    .mfi-pdp-thumb-strip-btn {
+      width: 26px;
+      height: 26px;
+    }
+  }
+
+  @media (max-width: 374px) {
+    .mfi-pdp-thumbnails {
+      gap: 8px;
+    }
+    .mfi-pdp-thumb {
+      flex-basis: 64px;
+      width: 64px;
+      max-width: 64px;
+      min-width: 60px;
+    }
+  }
+</style>
+
+<script>
+  (function() {
+    function initPdp() {
+      // Find all main product sections
+      var roots = document.querySelectorAll('[data-mfi-pdp-section]');
+      if (!roots.length) {
+        var legacyRoot = document.getElementById('MfiMainProduct-{{ section.id }}');
+        if (legacyRoot) roots = [legacyRoot];
+      }
+
+      roots.forEach(function(root) {
+        if (root.getAttribute('data-pdp-initialized') === 'true') return;
+        root.setAttribute('data-pdp-initialized', 'true');
+
+        // Gallery Slides
+        var slides = root.querySelectorAll('.mfi-pdp-slide');
+        var thumbs = root.querySelectorAll('.mfi-pdp-thumb');
+        var prevBtn = root.querySelector('[data-gallery-prev]');
+        var nextBtn = root.querySelector('[data-gallery-next]');
+        var currentIndex = 0;
+
+        var thumbStrip = root.querySelector('[data-thumbnail-strip]');
+        var thumbNav = root.querySelector('[data-thumbnail-nav]');
+        var thumbPrevBtn = root.querySelector('[data-thumb-strip-prev]');
+        var thumbNextBtn = root.querySelector('[data-thumb-strip-next]');
+
+        function updateThumbStripControls() {
+          if (!thumbStrip || !thumbNav) return;
+          var maxScroll = Math.max(0, thumbStrip.scrollWidth - thumbStrip.clientWidth);
+          var canScroll = maxScroll > 4;
+          thumbNav.classList.toggle('is-scrollable', canScroll);
+          if (thumbPrevBtn) {
+            if (!canScroll || thumbStrip.scrollLeft <= 2) {
+              thumbPrevBtn.setAttribute('hidden', '');
+            } else {
+              thumbPrevBtn.removeAttribute('hidden');
+            }
+          }
+          if (thumbNextBtn) {
+            if (!canScroll || thumbStrip.scrollLeft >= maxScroll - 2) {
+              thumbNextBtn.setAttribute('hidden', '');
+            } else {
+              thumbNextBtn.removeAttribute('hidden');
+            }
+          }
+        }
+
+        function scrollThumbStrip(direction) {
+          if (!thumbStrip || !thumbs.length) return;
+          var sample = thumbs[0];
+          var styles = window.getComputedStyle(thumbStrip);
+          var gap = parseFloat(styles.columnGap || styles.gap) || 10;
+          var step = (sample ? sample.getBoundingClientRect().width : 80) + gap;
+          thumbStrip.scrollBy({
+            left: direction * Math.max(step, 60),
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+          });
+        }
+
+        function goToSlide(index) {
+          if (!slides.length) return;
+          if (index < 0) index = slides.length - 1;
+          if (index >= slides.length) index = 0;
+          currentIndex = index;
+
+          slides.forEach(function(s, i) {
+            s.classList.toggle('is-active', i === currentIndex);
+          });
+          thumbs.forEach(function(t, i) {
+            var active = i === currentIndex;
+            t.classList.toggle('is-active', active);
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+            if (active) {
+              t.setAttribute('aria-current', 'true');
+            } else {
+              t.removeAttribute('aria-current');
+            }
+          });
+
+          // Keep the active thumbnail in view inside the horizontal strip
+          var activeThumb = thumbs[currentIndex];
+          if (activeThumb && thumbStrip && typeof activeThumb.scrollIntoView === 'function') {
+            try {
+              activeThumb.scrollIntoView({
+                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+                inline: 'nearest',
+                block: 'nearest'
+              });
+            } catch (err) {
+              activeThumb.scrollIntoView(false);
+            }
+          }
+          window.requestAnimationFrame(updateThumbStripControls);
+        }
+
+        if (prevBtn) {
+          prevBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            goToSlide(currentIndex - 1);
+          });
+        }
+        if (nextBtn) {
+          nextBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            goToSlide(currentIndex + 1);
+          });
+        }
+        thumbs.forEach(function(thumb, i) {
+          thumb.addEventListener('click', function(e) {
+            e.preventDefault();
+            goToSlide(i);
+          });
+        });
+
+        if (thumbPrevBtn) {
+          thumbPrevBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            scrollThumbStrip(-1);
+          });
+        }
+        if (thumbNextBtn) {
+          thumbNextBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            scrollThumbStrip(1);
+          });
+        }
+        if (thumbStrip) {
+          thumbStrip.addEventListener('scroll', function() {
+            updateThumbStripControls();
+          }, { passive: true });
+        }
+        window.addEventListener('resize', updateThumbStripControls);
+        window.requestAnimationFrame(updateThumbStripControls);
+
+        // Mobile swipe on main gallery
+        var mediaWrap = root.querySelector('.mfi-pdp-main-media-wrap');
+        if (mediaWrap && slides.length > 1) {
+          var touchStartX = 0;
+          var touchStartY = 0;
+          mediaWrap.addEventListener('touchstart', function(e) {
+            if (!e.changedTouches || !e.changedTouches[0]) return;
+            touchStartX = e.changedTouches[0].clientX;
+            touchStartY = e.changedTouches[0].clientY;
+          }, { passive: true });
+          mediaWrap.addEventListener('touchend', function(e) {
+            if (!e.changedTouches || !e.changedTouches[0]) return;
+            var dx = e.changedTouches[0].clientX - touchStartX;
+            var dy = e.changedTouches[0].clientY - touchStartY;
+            if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+            goToSlide(dx < 0 ? currentIndex + 1 : currentIndex - 1);
+          }, { passive: true });
+        }
+
+        // Parse Product Variants if available
+        var variantsScript = root.querySelector('[data-product-variants-json]');
+        var productVariants = null;
+        if (variantsScript) {
+          try {
+            productVariants = JSON.parse(variantsScript.textContent);
+          } catch (err) {
+            console.error('Failed to parse variants JSON', err);
+          }
+        }
+
+        function updateSelectedVariant(triggeredIdx, triggeredVal) {
+          if (!productVariants || !productVariants.length) return;
+
+          var activeButtons = root.querySelectorAll('[data-option-group] .is-selected');
+          var currentSelected = [];
+          activeButtons.forEach(function(btn) {
+            var group = btn.closest('[data-option-group]');
+            var idx = group ? parseInt(group.getAttribute('data-option-index'), 10) : parseInt(btn.getAttribute('data-option-index'), 10);
+            var val = btn.getAttribute('data-option-value') || btn.getAttribute('data-size-value') || btn.getAttribute('data-color-name');
+            if (!isNaN(idx) && val) {
+              currentSelected[idx] = val.trim();
+            }
+          });
+
+          // If a specific option was clicked, enforce it
+          if (triggeredIdx !== undefined && triggeredVal) {
+            currentSelected[triggeredIdx] = triggeredVal.trim();
+          }
+
+          // 1. Check for exact combination match
+          var matchedVariant = productVariants.find(function(v) {
+            return v.options && v.options.every(function(optVal, idx) {
+              return currentSelected[idx] === undefined || (optVal && optVal.trim().toLowerCase() === currentSelected[idx].toLowerCase());
+            });
+          });
+
+          // 2. If no exact match (e.g. White clicked but current size S doesn't have White),
+          // find the first available variant that has the clicked option value, and auto-sync other options!
+          if (!matchedVariant && triggeredIdx !== undefined && triggeredVal) {
+            var targetVal = triggeredVal.trim().toLowerCase();
+            matchedVariant = productVariants.find(function(v) {
+              return v.available && v.options && v.options[triggeredIdx] && v.options[triggeredIdx].trim().toLowerCase() === targetVal;
+            });
+            if (!matchedVariant) {
+              matchedVariant = productVariants.find(function(v) {
+                return v.options && v.options[triggeredIdx] && v.options[triggeredIdx].trim().toLowerCase() === targetVal;
+              });
+            }
+
+            // Sync other option UI buttons to match this new variant
+            if (matchedVariant && matchedVariant.options) {
+              matchedVariant.options.forEach(function(optVal, oIdx) {
+                if (oIdx !== triggeredIdx) {
+                  var groupEl = root.querySelector('[data-option-group][data-option-index="' + oIdx + '"]');
+                  if (groupEl) {
+                    var btns = groupEl.querySelectorAll('.mfi-pdp-swatch, .mfi-pdp-size-btn');
+                    btns.forEach(function(b) {
+                      var bVal = (b.getAttribute('data-option-value') || b.getAttribute('data-size-value') || b.getAttribute('data-color-name') || '').trim();
+                      if (bVal.toLowerCase() === optVal.trim().toLowerCase()) {
+                        b.classList.add('is-selected');
+                        b.setAttribute('aria-checked', 'true');
+                      } else {
+                        b.classList.remove('is-selected');
+                        b.setAttribute('aria-checked', 'false');
+                      }
+                    });
+                  }
+                }
+              });
+            }
+          }
+
+          // 3. Fallback: if still no match, take first available or first variant so ATC is never broken
+          if (!matchedVariant) {
+            matchedVariant = productVariants.find(function(v) { return v.available; }) || productVariants[0];
+          }
+
+          var variantIdInput = root.querySelector('[data-variant-id-input]');
+          var atcBtn = root.querySelector('[data-atc-button]');
+          var atcText = atcBtn ? atcBtn.querySelector('.mfi-pdp-atc-text') : null;
+          var binBtn = root.querySelector('[data-buy-it-now]');
+          var priceEl = root.querySelector('[data-product-price]');
+          var compareEl = root.querySelector('[data-product-compare-price]');
+          var colorLabel = root.querySelector('[data-selected-color-label]');
+          var colorInput = root.querySelector('[data-selected-color-input]');
+          var sizeInput = root.querySelector('[data-selected-size-input]');
+
+          if (matchedVariant) {
+            if (variantIdInput) variantIdInput.value = matchedVariant.id;
+
+            // Sync hidden inputs and labels
+            if (matchedVariant.options) {
+              matchedVariant.options.forEach(function(optVal, oIdx) {
+                var groupEl = root.querySelector('[data-option-group][data-option-index="' + oIdx + '"]');
+                var groupType = groupEl ? groupEl.getAttribute('data-option-group') : '';
+                if (groupType === 'color') {
+                  if (colorLabel) colorLabel.textContent = optVal.toUpperCase();
+                  if (colorInput) colorInput.value = optVal;
+                } else if (groupType === 'size') {
+                  if (sizeInput) sizeInput.value = optVal;
+                }
+              });
+            }
+
+            // Price formatting
+            if (priceEl) {
+              if (window.Shopify && Shopify.formatMoney) {
+                priceEl.innerHTML = Shopify.formatMoney(matchedVariant.price);
+              } else {
+                priceEl.textContent = '$' + (matchedVariant.price / 100).toFixed(2);
+              }
+            }
+
+            // Compare price formatting
+            if (compareEl) {
+              if (matchedVariant.compare_at_price && matchedVariant.compare_at_price > matchedVariant.price) {
+                if (window.Shopify && Shopify.formatMoney) {
+                  compareEl.innerHTML = Shopify.formatMoney(matchedVariant.compare_at_price);
+                } else {
+                  compareEl.textContent = '$' + (matchedVariant.compare_at_price / 100).toFixed(2);
+                }
+                compareEl.classList.remove('is-hidden');
+              } else {
+                compareEl.classList.add('is-hidden');
+              }
+            }
+
+            // Availability & Button states
+            if (matchedVariant.available) {
+              if (atcBtn) {
+                atcBtn.disabled = false;
+                atcBtn.classList.remove('is-disabled');
+                if (atcText) atcText.textContent = atcBtn.getAttribute('data-label-available') || 'ADD TO CART';
+              }
+              if (binBtn) {
+                binBtn.disabled = false;
+                binBtn.style.display = '';
+              }
+            } else {
+              if (atcBtn) {
+                atcBtn.disabled = true;
+                atcBtn.classList.add('is-disabled');
+                if (atcText) atcText.textContent = 'SOLD OUT';
+              }
+              if (binBtn) {
+                binBtn.disabled = true;
+                binBtn.style.display = 'none';
+              }
+            }
+
+            // Media switching — prefer featured_media.id (matches Liquid media.id),
+            // then featured_image.id, then filename fallback when IDs diverge.
+            // Never rewrite <img src> from preview_image (often a tiny thumbnail).
+            var matchingSlide = null;
+            var mediaId = matchedVariant.featured_media && matchedVariant.featured_media.id;
+            var imageId = matchedVariant.featured_image && matchedVariant.featured_image.id;
+            if (mediaId) {
+              matchingSlide = root.querySelector('.mfi-pdp-slide[data-media-id="' + mediaId + '"]');
+            }
+            if (!matchingSlide && imageId) {
+              matchingSlide = root.querySelector('.mfi-pdp-slide[data-image-id="' + imageId + '"]');
+            }
+            if (!matchingSlide) {
+              var srcHint = '';
+              if (matchedVariant.featured_media && matchedVariant.featured_media.preview_image && matchedVariant.featured_media.preview_image.src) {
+                srcHint = matchedVariant.featured_media.preview_image.src;
+              } else if (matchedVariant.featured_image && matchedVariant.featured_image.src) {
+                srcHint = matchedVariant.featured_image.src;
+              }
+              if (srcHint) {
+                var fileKey = srcHint.split('/').pop().split('?')[0];
+                var slidesList = root.querySelectorAll('.mfi-pdp-slide img');
+                for (var si = 0; si < slidesList.length; si++) {
+                  var imgSrc = slidesList[si].getAttribute('src') || slidesList[si].currentSrc || '';
+                  if (imgSrc.indexOf(fileKey) !== -1) {
+                    matchingSlide = slidesList[si].closest('.mfi-pdp-slide');
+                    break;
+                  }
+                }
+              }
+            }
+            if (matchingSlide) {
+              var slideIdx = parseInt(matchingSlide.getAttribute('data-slide-index'), 10);
+              if (!isNaN(slideIdx)) goToSlide(slideIdx);
+            }
+
+            refreshOptionAvailability(currentSelected);
+
+            // URL update
+            if (window.history && window.history.replaceState) {
+              var newUrl = new URL(window.location.href);
+              newUrl.searchParams.set('variant', matchedVariant.id);
+              window.history.replaceState({ path: newUrl.toString() }, '', newUrl.toString());
+            }
+          }
+        }
+
+        function refreshOptionAvailability(selectedOptions) {
+          if (!productVariants || !productVariants.length) return;
+          root.querySelectorAll('[data-option-group]').forEach(function(group) {
+            var gIdx = parseInt(group.getAttribute('data-option-index'), 10);
+            if (isNaN(gIdx)) return;
+            group.querySelectorAll('.mfi-pdp-swatch, .mfi-pdp-size-btn').forEach(function(btn) {
+              var val = (btn.getAttribute('data-option-value') || btn.getAttribute('data-size-value') || btn.getAttribute('data-color-name') || '').trim();
+              if (!val) return;
+              var available = productVariants.some(function(v) {
+                if (!v.options || !v.options[gIdx]) return false;
+                if (v.options[gIdx].trim().toLowerCase() !== val.toLowerCase()) return false;
+                for (var i = 0; i < v.options.length; i++) {
+                  if (i === gIdx) continue;
+                  if (!selectedOptions[i]) continue;
+                  if (!v.options[i] || v.options[i].trim().toLowerCase() !== selectedOptions[i].toLowerCase()) {
+                    return false;
+                  }
+                }
+                return v.available !== false;
+              });
+              btn.classList.toggle('is-unavailable', !available);
+              btn.setAttribute('aria-disabled', available ? 'false' : 'true');
+            });
+          });
+        }
+
+        // Swatch selection
+        var swatches = root.querySelectorAll('.mfi-pdp-swatch');
+        var colorLabel = root.querySelector('[data-selected-color-label]');
+        var colorInput = root.querySelector('[data-selected-color-input]');
+        swatches.forEach(function(sw) {
+          sw.addEventListener('click', function(e) {
+            e.preventDefault();
+            var parentList = sw.closest('.mfi-pdp-swatches-list');
+            if (parentList) {
+              parentList.querySelectorAll('.mfi-pdp-swatch').forEach(function(s) {
+                s.classList.remove('is-selected');
+                s.setAttribute('aria-checked', 'false');
+              });
+            }
+            sw.classList.add('is-selected');
+            sw.setAttribute('aria-checked', 'true');
+            var name = sw.getAttribute('data-color-name') || sw.getAttribute('data-option-value');
+            var group = sw.closest('[data-option-group]');
+            var idx = group ? parseInt(group.getAttribute('data-option-index'), 10) : parseInt(sw.getAttribute('data-option-index'), 10);
+            if (colorLabel && name) colorLabel.textContent = name.toUpperCase();
+            if (colorInput && name) colorInput.value = name;
+            updateSelectedVariant(idx, name);
+          });
+        });
+
+        // Size / generic option button selection
+        var sizeBtns = root.querySelectorAll('.mfi-pdp-size-btn');
+        var sizeInput = root.querySelector('[data-selected-size-input]');
+        sizeBtns.forEach(function(sb) {
+          sb.addEventListener('click', function(e) {
+            e.preventDefault();
+            var parentList = sb.closest('.mfi-pdp-sizes-list');
+            if (parentList) {
+              parentList.querySelectorAll('.mfi-pdp-size-btn').forEach(function(b) {
+                b.classList.remove('is-selected');
+                b.setAttribute('aria-checked', 'false');
+              });
+            }
+            sb.classList.add('is-selected');
+            sb.setAttribute('aria-checked', 'true');
+            var val = sb.getAttribute('data-size-value') || sb.getAttribute('data-option-value');
+            var group = sb.closest('[data-option-group]');
+            var idx = group ? parseInt(group.getAttribute('data-option-index'), 10) : parseInt(sb.getAttribute('data-option-index'), 10);
+            if (group && group.getAttribute('data-option-group') === 'size') {
+              if (sizeInput && val) sizeInput.value = val;
+            }
+            updateSelectedVariant(idx, val);
+          });
+        });
+
+        // Sync initial variant on mount
+        updateSelectedVariant();
+
+        // Quantity buttons
+        var qtyInput = root.querySelector('[data-qty-input]');
+        var qtyMinus = root.querySelector('[data-qty-minus]');
+        var qtyPlus = root.querySelector('[data-qty-plus]');
+        if (qtyMinus && qtyInput) {
+          qtyMinus.addEventListener('click', function(e) {
+            e.preventDefault();
+            var val = parseInt(qtyInput.value, 10) || 1;
+            if (val > 1) qtyInput.value = val - 1;
+          });
+        }
+        if (qtyPlus && qtyInput) {
+          qtyPlus.addEventListener('click', function(e) {
+            e.preventDefault();
+            var val = parseInt(qtyInput.value, 10) || 1;
+            if (val < 99) qtyInput.value = val + 1;
+          });
+        }
+
+        // Accordions
+        var accItems = root.querySelectorAll('[data-accordion]');
+        accItems.forEach(function(item) {
+          var trigger = item.querySelector('.mfi-pdp-acc-trigger');
+          var panel = item.querySelector('.mfi-pdp-acc-panel');
+          if (!trigger || !panel) return;
+          trigger.addEventListener('click', function(e) {
+            e.preventDefault();
+            var isOpen = item.classList.contains('is-open');
+            if (isOpen) {
+              item.classList.remove('is-open');
+              trigger.setAttribute('aria-expanded', 'false');
+              panel.style.maxHeight = null;
+            } else {
+              item.classList.add('is-open');
+              trigger.setAttribute('aria-expanded', 'true');
+              panel.style.maxHeight = panel.scrollHeight + 'px';
+            }
+          });
+        });
+
+        // Size Guide Modal — bind every trigger (product + fallback markup)
+        var sgModal = document.getElementById('MfiSizeGuideModal');
+        var openSgBtns = root.querySelectorAll('[data-open-size-guide]');
+        var closeSgBtns = document.querySelectorAll('[data-close-size-guide]');
+        function openSizeGuide() {
+          if (!sgModal) return;
+          sgModal.classList.add('is-open');
+          sgModal.setAttribute('aria-hidden', 'false');
+          document.body.style.overflow = 'hidden';
+          var closeBtn = sgModal.querySelector('.mfi-pdp-modal-close');
+          if (closeBtn && typeof closeBtn.focus === 'function') closeBtn.focus();
+        }
+        function closeSizeGuide() {
+          if (!sgModal) return;
+          sgModal.classList.remove('is-open');
+          sgModal.setAttribute('aria-hidden', 'true');
+          document.body.style.overflow = '';
+        }
+        openSgBtns.forEach(function(btn) {
+          btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            openSizeGuide();
+          });
+        });
+        closeSgBtns.forEach(function(btn) {
+          btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            closeSizeGuide();
+          });
+        });
+
+        // Lightbox Zoom
+        var lbModal = document.getElementById('MfiLightboxModal');
+        var lbImg = root.querySelector('[data-lightbox-img]');
+        var mainImgs = root.querySelectorAll('.mfi-pdp-main-img');
+        var closeLbBtns = document.querySelectorAll('[data-close-lightbox]');
+
+        mainImgs.forEach(function(img) {
+          img.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (!lbModal || !lbImg) return;
+            lbImg.src = img.getAttribute('data-zoom-src') || img.src;
+            lbModal.classList.add('is-open');
+            lbModal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+          });
+        });
+
+        closeLbBtns.forEach(function(btn) {
+          btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (lbModal) {
+              lbModal.classList.remove('is-open');
+              lbModal.setAttribute('aria-hidden', 'true');
+              document.body.style.overflow = '';
+            }
+          });
+        });
+
+        // Global Escape key to close modals
+        document.addEventListener('keydown', function(e) {
+          if (e.key === 'Escape' || e.keyCode === 27) {
+            if (sgModal && sgModal.classList.contains('is-open')) {
+              closeSizeGuide();
+            }
+            if (lbModal && lbModal.classList.contains('is-open')) {
+              lbModal.classList.remove('is-open');
+              lbModal.setAttribute('aria-hidden', 'true');
+              document.body.style.overflow = '';
+            }
+          }
+        });
+
+        // Smooth scroll to reviews
+        var scrollReviews = root.querySelector('[data-scroll-to-reviews]');
+        if (scrollReviews) {
+          scrollReviews.addEventListener('click', function(e) {
+            var target = document.getElementById('mfi-reviews');
+            if (target) {
+              e.preventDefault();
+              target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          });
+        }
+
+        // AJAX Add to Cart
+        var form = root.querySelector('#MfiProductForm');
+        var atcBtn = root.querySelector('[data-atc-button]');
+        if (form && atcBtn) {
+          form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            atcBtn.classList.add('is-loading');
+
+            var formData = new FormData(form);
+            fetch('/cart/add.js', {
+              method: 'POST',
+              body: formData,
+              headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+              }
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(item) {
+              atcBtn.classList.remove('is-loading');
+              var cartDrawer = document.querySelector('cart-drawer');
+              if (cartDrawer && typeof cartDrawer.open === 'function') {
+                cartDrawer.open(atcBtn);
+              } else if (window.routes && window.routes.cart_url) {
+                window.location.href = window.routes.cart_url;
+              } else {
+                window.location.href = '/cart';
+              }
+            })
+            .catch(function(err) {
+              atcBtn.classList.remove('is-loading');
+              console.error('Cart add:', err);
+              form.submit();
+            });
+          });
+        }
+
+        // Buy It Now
+        var binBtn = root.querySelector('[data-buy-it-now]');
+        if (binBtn && form) {
+          binBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            var variantInput = form.querySelector('[name="id"]');
+            var variantId = variantInput ? variantInput.value : '1';
+            var qty = (qtyInput ? qtyInput.value : 1) || 1;
+            window.location.href = '/cart/' + variantId + ':' + qty;
+          });
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initPdp, { once: true });
+    } else {
+      initPdp();
+    }
+    document.addEventListener('shopify:section:load', initPdp);
+  })();
+</script>
+
+{% render 'mfi-product-schema' %}
+
+{% schema %}
+{
+  "name": "MFI Main Product",
+  "tag": "section",
+  "class": "section",
+  "blocks": [
+    {
+      "type": "accordion",
+      "name": "Product Spec Accordion",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Accordion Title",
+          "default": "PRODUCT DETAILS"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Accordion Content",
+          "default": "<p>Engineered for high intensity lifting and everyday wear. Features reinforced seam stitching, premium ring-spun cotton blend, and our signature athletic cut.</p>"
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "Breadcrumbs"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_breadcrumbs",
+      "label": "Show Breadcrumbs",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "breadcrumb_1_text",
+      "label": "Breadcrumb 1 Text",
+      "default": "HOME"
+    },
+    {
+      "type": "url",
+      "id": "breadcrumb_1_link",
+      "label": "Breadcrumb 1 Link"
+    },
+    {
+      "type": "text",
+      "id": "breadcrumb_2_text",
+      "label": "Breadcrumb 2 Text",
+      "default": "APPAREL"
+    },
+    {
+      "type": "url",
+      "id": "breadcrumb_2_link",
+      "label": "Breadcrumb 2 Link"
+    },
+    {
+      "type": "text",
+      "id": "breadcrumb_3_text",
+      "label": "Breadcrumb 3 Text",
+      "default": "MENS"
+    },
+    {
+      "type": "url",
+      "id": "breadcrumb_3_link",
+      "label": "Breadcrumb 3 Link"
+    },
+    {
+      "type": "header",
+      "content": "Product Information"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow Text",
+      "default": "MADE FROM IRON / TRAINING ESSENTIALS"
+    },
+    {
+      "type": "text",
+      "id": "default_title",
+      "label": "Fallback Title",
+      "default": "MFI HEAVYWEIGHT TRAINING TEE"
+    },
+    {
+      "type": "text",
+      "id": "default_price",
+      "label": "Fallback Price",
+      "default": "$38.00"
+    },
+    {
+      "type": "richtext",
+      "id": "custom_description",
+      "label": "Custom Description",
+      "default": "<p>Built for demanding sessions and everyday wear. A heavyweight essential with a structured fit, soft feel, and unmistakable MFI identity.</p>"
+    },
+    {
+      "type": "text",
+      "id": "rating_text",
+      "label": "Rating Score Text",
+      "default": "4.9"
+    },
+    {
+      "type": "text",
+      "id": "reviews_count_text",
+      "label": "Reviews Count Text",
+      "default": "28 Reviews"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "Show Star Rating & Reviews Line",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "use_judgeme_badge",
+      "label": "Use Live Judge.me Rating Badge",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Typography & Alignment"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text Alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Product Title HTML Tag",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" },
+        { "value": "h4", "label": "H4" },
+        { "value": "div", "label": "div" }
+      ],
+      "default": "h1"
+    },
+    {
+      "type": "range",
+      "id": "heading_size_desktop",
+      "min": 20,
+      "max": 64,
+      "step": 1,
+      "unit": "px",
+      "label": "Heading Font Size (Desktop)",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "min": 16,
+      "max": 44,
+      "step": 1,
+      "unit": "px",
+      "label": "Heading Font Size (Mobile)",
+      "default": 26
+    },
+    {
+      "type": "range",
+      "id": "body_text_size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Body / Description Font Size",
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "Color & Size Options"
+    },
+    {
+      "type": "text",
+      "id": "color_label",
+      "label": "Color Header Label",
+      "default": "COLOR"
+    },
+    {
+      "type": "text",
+      "id": "default_color_name",
+      "label": "Default Selected Color",
+      "default": "BLACK"
+    },
+    {
+      "type": "text",
+      "id": "size_label",
+      "label": "Size Header Label",
+      "default": "SELECT SIZE"
+    },
+    {
+      "type": "text",
+      "id": "size_options",
+      "label": "Size Options (comma separated)",
+      "default": "S, M, L, XL, XXL"
+    },
+    {
+      "type": "text",
+      "id": "size_guide_label",
+      "label": "Size Guide Link Label",
+      "default": "SIZE GUIDE"
+    },
+    {
+      "type": "text",
+      "id": "fit_note",
+      "label": "Fit Guidance Note",
+      "default": "Relaxed athletic fit. True to size for an everyday look."
+    },
+    {
+      "type": "header",
+      "content": "Size Guide Modal Content"
+    },
+    {
+      "type": "text",
+      "id": "size_guide_heading",
+      "label": "Modal Heading",
+      "default": "SIZE GUIDE"
+    },
+    {
+      "type": "text",
+      "id": "size_guide_intro",
+      "label": "Modal Intro",
+      "default": "All measurements are provided in inches. For athletic/relaxed look, choose your standard size."
+    },
+    {
+      "type": "textarea",
+      "id": "size_guide_tip",
+      "label": "Fit Tip",
+      "default": "Model is 6'1, 215 lbs wearing size Large. If you prefer a tighter pump-cover fit, stick to your normal size, or if you want an ultra-oversized drape, size up one."
+    },
+    {
+      "type": "header",
+      "content": "Buttons"
+    },
+    {
+      "type": "text",
+      "id": "atc_text_label",
+      "label": "Add to Cart Text",
+      "default": "ADD TO CART"
+    },
+    {
+      "type": "text",
+      "id": "bin_text_label",
+      "label": "Buy It Now Text",
+      "default": "BUY IT NOW"
+    },
+    {
+      "type": "header",
+      "content": "Trust Micro-Accordions"
+    },
+    {
+      "type": "text",
+      "id": "trust_1_title",
+      "label": "Trust 1 Title",
+      "default": "SHIPPING INFORMATION"
+    },
+    {
+      "type": "richtext",
+      "id": "trust_1_content",
+      "label": "Trust 1 Content",
+      "default": "<p>Orders are dispatched within 24-48 business hours from our Ohio warehouse. Free standard shipping on all U.S. orders over $75.</p>"
+    },
+    {
+      "type": "text",
+      "id": "trust_2_title",
+      "label": "Trust 2 Title",
+      "default": "RETURNS & EXCHANGES"
+    },
+    {
+      "type": "richtext",
+      "id": "trust_2_content",
+      "label": "Trust 2 Content",
+      "default": "<p>30-day hassle-free returns and exchanges on all unworn items with tags attached. Pre-paid return labels provided for domestic exchanges.</p>"
+    },
+    {
+      "type": "text",
+      "id": "trust_3_title",
+      "label": "Trust 3 Title",
+      "default": "SECURE CHECKOUT"
+    },
+    {
+      "type": "richtext",
+      "id": "trust_3_content",
+      "label": "Trust 3 Content",
+      "default": "<p>All transactions are 256-bit SSL encrypted. We support Visa, Mastercard, AMEX, Apple Pay, Google Pay, and Shop Pay installments.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Colors & Layout"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent Color (Red)",
+      "default": "#ce3635"
+    },
+    {
+      "type": "color",
+      "id": "muted_color",
+      "label": "Muted Text Color",
+      "default": "#777777"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border Color",
+      "default": "#e5e5e5"
+    },
+    {
+      "type": "color",
+      "id": "atc_bg",
+      "label": "Add To Cart Button Background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "atc_text",
+      "label": "Add To Cart Button Text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "bin_bg",
+      "label": "Buy It Now Background",
+      "default": "#f0f0f0"
+    },
+    {
+      "type": "color",
+      "id": "bin_text",
+      "label": "Buy It Now Text",
+      "default": "#111111"
+    },
+    {
+      "type": "select",
+      "id": "container_width_type",
+      "label": "Container Width",
+      "options": [
+        { "value": "standard", "label": "Standard (Custom Max Width)" },
+        { "value": "narrow", "label": "Narrow (1100px)" },
+        { "value": "wide", "label": "Wide (1440px)" },
+        { "value": "full", "label": "Full Width (100%)" }
+      ],
+      "default": "standard"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "min": 1000,
+      "max": 1600,
+      "step": 20,
+      "unit": "px",
+      "label": "Max Container Width",
+      "default": 1360
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Desktop Padding Top",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Desktop Padding Bottom",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Mobile Padding Top",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Mobile Padding Bottom",
+      "default": 36
+    }
+  ],
+  "presets": [
+    {
+      "name": "MFI Main Product",
+      "blocks": [
+        {
+          "type": "accordion",
+          "settings": {
+            "title": "PRODUCT DETAILS",
+            "content": "<p>Engineered for high-intensity lifting and everyday versatility. Constructed from a custom 280 GSM heavyweight combed cotton blend, pre-shrunk for consistent fit through hundreds of wash cycles. Drop-shoulder silhouette provides freedom of movement without clinging.</p>"
+          }
+        },
+        {
+          "type": "accordion",
+          "settings": {
+            "title": "FIT & SIZE",
+            "content": "<p>Relaxed athletic cut with slightly lengthened sleeves and wider torso taper. True to size for standard oversized look; size down for a tailored/pump fit.</p>"
+          }
+        },
+        {
+          "type": "accordion",
+          "settings": {
+            "title": "FABRIC & CARE",
+            "content": "<p>100% Combed Heavyweight Cotton (280 GSM). Machine wash cold inside out with like colors. Hang dry or tumble dry low. Do not iron directly on graphics.</p>"
+          }
+        },
+        {
+          "type": "accordion",
+          "settings": {
+            "title": "SHIPPING & RETURNS",
+            "content": "<p>Fast worldwide shipping. Complimentary 30-day domestic returns on all unworn items with tags attached.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

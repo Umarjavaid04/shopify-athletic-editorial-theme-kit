@@ -1,0 +1,5 @@
+{% comment %}Per-section spacing works without JavaScript; motion is progressively enhanced.{% endcomment %}
+<span hidden data-mfi-motion-config data-enabled="{{ section.settings.enable_motion }}" data-duration="{{ section.settings.motion_duration }}" data-distance="{{ section.settings.motion_distance }}" data-stagger="{{ section.settings.motion_stagger }}" data-mobile="{{ section.settings.motion_mobile }}"></span>
+<style>
+  #shopify-section-{{ section.id }} { margin-block: {{ section.settings.section_spacing }}px; }
+</style>

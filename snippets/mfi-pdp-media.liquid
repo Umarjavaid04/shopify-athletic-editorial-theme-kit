@@ -1,0 +1,57 @@
+{%- liquid
+  assign mfi_media_w = media.width | default: media.preview_image.width | default: 0
+  assign mfi_media_h = media.height | default: media.preview_image.height | default: 0
+  if mfi_media_w > 0
+    assign mfi_master_w = mfi_media_w
+    if mfi_master_w > 1600
+      assign mfi_master_w = 1600
+    endif
+  else
+    assign mfi_master_w = 1200
+  endif
+  assign mfi_zoom_w = mfi_media_w
+  if mfi_zoom_w == 0
+    assign mfi_zoom_w = 2000
+  elsif mfi_zoom_w > 2000
+    assign mfi_zoom_w = 2000
+  endif
+  assign mfi_srcset = ''
+  if mfi_media_w == 0 or mfi_media_w >= 480
+    assign mfi_u = media | image_url: width: 480
+    assign mfi_srcset = mfi_u | append: ' 480w'
+  endif
+  if mfi_media_w == 0 or mfi_media_w >= 800
+    assign mfi_u = media | image_url: width: 800
+    if mfi_srcset != blank
+      assign mfi_srcset = mfi_srcset | append: ', '
+    endif
+    assign mfi_srcset = mfi_srcset | append: mfi_u | append: ' 800w'
+  endif
+  if mfi_media_w == 0 or mfi_media_w >= 1200
+    assign mfi_u = media | image_url: width: 1200
+    if mfi_srcset != blank
+      assign mfi_srcset = mfi_srcset | append: ', '
+    endif
+    assign mfi_srcset = mfi_srcset | append: mfi_u | append: ' 1200w'
+  endif
+  if mfi_media_w > 0
+    assign mfi_u = media | image_url: width: mfi_media_w
+    if mfi_srcset != blank
+      assign mfi_srcset = mfi_srcset | append: ', '
+    endif
+    assign mfi_srcset = mfi_srcset | append: mfi_u | append: ' ' | append: mfi_media_w | append: 'w'
+  endif
+-%}
+<img
+  src="{{ media | image_url: width: mfi_master_w }}"
+  {% if mfi_srcset != blank %}srcset="{{ mfi_srcset }}"{% endif %}
+  sizes="(max-width: 899px) calc(100vw - 32px), 520px"
+  alt="{{ media.alt | default: product.title | escape }}"
+  width="{% if mfi_media_w > 0 %}{{ mfi_media_w }}{% else %}{{ mfi_master_w }}{% endif %}"
+  height="{% if mfi_media_h > 0 %}{{ mfi_media_h }}{% else %}{{ mfi_master_w }}{% endif %}"
+  class="mfi-pdp-main-img"
+  data-zoom-src="{{ media | image_url: width: mfi_zoom_w }}"
+  tabindex="0"
+  role="button"
+  aria-label="Zoom {{ media.alt | default: product.title | escape }}"
+>

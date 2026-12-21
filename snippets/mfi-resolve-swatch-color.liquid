@@ -1,0 +1,154 @@
+{%- comment -%}
+  Centralized Made From Iron color-swatch resolver.
+
+  Inputs:
+    - color: option value string (required)
+    - option_value: ProductOptionValue drop when available (optional)
+
+  Output (echoed for {% capture %}):
+    HEX|SOURCE|UNRESOLVED
+    e.g. #ba7046|mapped|0
+
+  Priority:
+    1) Shopify-native option swatch color (when present)
+    2) Theme settings map (settings.mfi_swatch_hex_map) — exact normalized name match
+    3) Neutral unresolved fallback (#ebe6df) — never invent a color
+
+  Theme Editor:
+    Online Store → Themes → Customize → Theme settings → MFI — Product Color Swatches
+{%- endcomment -%}
+{%- capture mfi_swatch_map_seed -%}
+Black: #111111
+White: #ffffff
+Yam: #ba7046
+Blossom: #ecc5ca
+Chili: #a52f41
+Hemp: #504f34
+Ivory: #e5ded5
+Washed Denim: #557c96
+True Navy: #222135
+Mocha: #69554e
+Shadow: #3c3a3d
+Grey: #8d8d89
+Gray: #8d8d89
+Sport Grey: #9a9a96
+Sport Gray: #9a9a96
+Heather Grey: #9a9a96
+Heather Gray: #9a9a96
+Ash: #c5c0b8
+Granite: #6a6a68
+Navy: #1d2a44
+Blue Jean: #5b7a9a
+Blue Jeans: #5b7a9a
+Military Green: #485338
+Moss: #5c6b45
+Maroon: #6e2c36
+Dark Chocolate: #3b2418
+Sand: #c4b69c
+Natural: #e8dcc4
+{%- endcapture -%}
+{%- liquid
+  assign mfi_swatch_hex = ''
+  assign mfi_swatch_unresolved = '0'
+  assign mfi_swatch_source = 'unresolved'
+  assign mfi_color_raw = color | default: '' | strip
+  assign mfi_color_key = mfi_color_raw | downcase | strip | replace: '_', ' ' | replace: '-', ' ' | handleize
+
+  # Prefer Shopify-native swatch color when Admin / variant media provides one.
+  if option_value != blank and option_value.swatch != blank and option_value.swatch.color != blank
+    assign mfi_native_try = option_value.swatch.color | color_to_hex | default: '' | strip | downcase
+    if mfi_native_try == blank
+      assign mfi_native_try = option_value.swatch.color | append: '' | strip | downcase
+    endif
+    if mfi_native_try != blank
+      unless mfi_native_try contains '#'
+        assign mfi_native_try = '#' | append: mfi_native_try
+      endunless
+      assign mfi_hex_body = mfi_native_try | remove_first: '#' | strip
+      assign mfi_hex_clean = mfi_hex_body
+      assign mfi_hex_clean = mfi_hex_clean | replace: '0', '' | replace: '1', '' | replace: '2', '' | replace: '3', '' | replace: '4', '' | replace: '5', '' | replace: '6', '' | replace: '7', '' | replace: '8', '' | replace: '9', ''
+      assign mfi_hex_clean = mfi_hex_clean | replace: 'a', '' | replace: 'b', '' | replace: 'c', '' | replace: 'd', '' | replace: 'e', '' | replace: 'f', ''
+      if mfi_hex_clean == blank
+        if mfi_hex_body.size == 3 or mfi_hex_body.size == 6
+          assign mfi_swatch_hex = '#' | append: mfi_hex_body
+          assign mfi_swatch_source = 'native'
+        endif
+      endif
+    endif
+  endif
+
+  if mfi_swatch_hex == blank and mfi_color_key != blank
+    assign mfi_map_raw = settings.mfi_swatch_hex_map | default: '' | strip
+    if mfi_map_raw == blank
+      assign mfi_map_raw = mfi_swatch_map_seed | strip
+    endif
+
+    # Normalize newlines across Shopify textarea / seed formats before splitting.
+    assign mfi_map_normalized = mfi_map_raw | replace: '\r\n', '\n' | replace: '\r', '\n' | newline_to_br | replace: '<br/>', '<br />' | replace: '<br>', '<br />'
+    assign mfi_map_lines = mfi_map_normalized | split: '<br />'
+    for mfi_line in mfi_map_lines
+      assign mfi_line_clean = mfi_line | strip | replace: '\r', ''
+      if mfi_line_clean == blank
+        continue
+      endif
+
+      assign mfi_first_char = mfi_line_clean | slice: 0, 1
+      if mfi_first_char == '#'
+        continue
+      endif
+
+      assign mfi_name_part = ''
+      assign mfi_hex_part = ''
+      if mfi_line_clean contains ':'
+        assign mfi_line_parts = mfi_line_clean | split: ':'
+        assign mfi_name_part = mfi_line_parts | first | strip
+        assign mfi_hex_part = mfi_line_parts | slice: 1, mfi_line_parts.size | join: ':' | strip
+      elsif mfi_line_clean contains '='
+        assign mfi_line_parts = mfi_line_clean | split: '='
+        assign mfi_name_part = mfi_line_parts | first | strip
+        assign mfi_hex_part = mfi_line_parts | slice: 1, mfi_line_parts.size | join: '=' | strip
+      elsif mfi_line_clean contains '|'
+        assign mfi_line_parts = mfi_line_clean | split: '|'
+        assign mfi_name_part = mfi_line_parts | first | strip
+        assign mfi_hex_part = mfi_line_parts | slice: 1, mfi_line_parts.size | join: '|' | strip
+      endif
+
+      if mfi_name_part == blank or mfi_hex_part == blank
+        continue
+      endif
+
+      assign mfi_map_key = mfi_name_part | downcase | strip | replace: '_', ' ' | replace: '-', ' ' | handleize
+      if mfi_map_key != mfi_color_key
+        continue
+      endif
+
+      assign mfi_hex_candidate = mfi_hex_part | strip | downcase | replace: ';', '' | replace: '!', '' | replace: '"', '' | replace: "'", ''
+      if mfi_hex_candidate contains '#'
+        assign mfi_hex_bits = mfi_hex_candidate | split: '#'
+        assign mfi_hex_candidate = '#' | append: mfi_hex_bits[1] | strip
+      endif
+      unless mfi_hex_candidate contains '#'
+        assign mfi_hex_candidate = '#' | append: mfi_hex_candidate
+      endunless
+      assign mfi_hex_candidate = mfi_hex_candidate | split: ' ' | first | strip
+      assign mfi_hex_body = mfi_hex_candidate | remove_first: '#' | strip
+      assign mfi_hex_clean = mfi_hex_body
+      assign mfi_hex_clean = mfi_hex_clean | replace: '0', '' | replace: '1', '' | replace: '2', '' | replace: '3', '' | replace: '4', '' | replace: '5', '' | replace: '6', '' | replace: '7', '' | replace: '8', '' | replace: '9', ''
+      assign mfi_hex_clean = mfi_hex_clean | replace: 'a', '' | replace: 'b', '' | replace: 'c', '' | replace: 'd', '' | replace: 'e', '' | replace: 'f', ''
+
+      if mfi_hex_clean == blank
+        if mfi_hex_body.size == 3 or mfi_hex_body.size == 6
+          assign mfi_swatch_hex = '#' | append: mfi_hex_body
+          assign mfi_swatch_source = 'mapped'
+          break
+        endif
+      endif
+    endfor
+  endif
+
+  if mfi_swatch_hex == blank
+    assign mfi_swatch_hex = '#ebe6df'
+    assign mfi_swatch_unresolved = '1'
+    assign mfi_swatch_source = 'unresolved'
+  endif
+-%}{{- mfi_swatch_hex }}|{{ mfi_swatch_source }}|{{ mfi_swatch_unresolved -}}

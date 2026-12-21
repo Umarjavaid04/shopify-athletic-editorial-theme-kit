@@ -1,0 +1,44 @@
+{{ 'mfi-storefront-pages.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign s = section.settings
+-%}
+
+<section class="mfi-sf">
+  <div class="mfi-sf__hero" style="min-height: 58vh; display: flex; align-items: center;">
+    <div class="mfi-sf__hero-accent" aria-hidden="true"></div>
+    <div class="mfi-sf__hero-inner">
+      <p class="mfi-sf__eyebrow">{{ s.eyebrow | default: '404' | escape }}</p>
+      <h1 class="mfi-sf__title">{{ s.heading | default: 'WRONG TURN. KEEP MOVING.' | escape }}</h1>
+      <hr class="mfi-sf__rule" aria-hidden="true">
+      <p class="mfi-sf__lead">{{ s.body | default: 'That page is gone or never existed. Head back to training, apparel, or the homepage.' | escape }}</p>
+      <div class="mfi-sf__actions">
+        <a class="mfi-sf__btn mfi-sf__btn--light" href="{{ routes.root_url }}">{{ s.home_label | default: 'RETURN HOME' | escape }}</a>
+        <a class="mfi-sf__btn mfi-sf__btn--light" href="{{ s.training_url | default: '/pages/training' }}">{{ s.training_label | default: 'EXPLORE TRAINING' | escape }}</a>
+        <a class="mfi-sf__btn mfi-sf__btn--light" href="{{ routes.all_products_collection_url }}">{{ s.shop_label | default: 'SHOP APPAREL' | escape }}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "MFI 404",
+  "tag": "section",
+  "class": "mfi-404-host",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "404" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "WRONG TURN. KEEP MOVING." },
+    {
+      "type": "textarea",
+      "id": "body",
+      "label": "Body",
+      "default": "That page is gone or never existed. Head back to training, apparel, or the homepage."
+    },
+    { "type": "text", "id": "home_label", "label": "Home button", "default": "RETURN HOME" },
+    { "type": "text", "id": "training_label", "label": "Training button", "default": "EXPLORE TRAINING" },
+    { "type": "url", "id": "training_url", "label": "Training URL" },
+    { "type": "text", "id": "shop_label", "label": "Shop button", "default": "SHOP APPAREL" }
+  ],
+  "presets": [{ "name": "MFI 404" }]
+}
+{% endschema %}

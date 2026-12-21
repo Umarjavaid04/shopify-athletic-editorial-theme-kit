@@ -1,0 +1,83 @@
+{{ 'mfi-about-page.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'mfi-about-page.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign s = section.settings
+  assign heading = s.heading | default: 'ABOUT US — MADE FROM IRON'
+  assign kicker = s.kicker | default: 'MORE THAN FITNESS. A STRONGER YOU.'
+  assign eyebrow = s.eyebrow | default: 'OUR STORY'
+-%}
+
+<section
+  id="MfiAboutHero-{{ section.id }}"
+  class="mfi-about mfi-about-hero"
+  data-mfi-about-page
+  aria-label="{{ heading | escape }}"
+>
+  <div class="mfi-about-hero__media" aria-hidden="true">
+    {%- if s.image != blank -%}
+      {{
+        s.image
+        | image_url: width: 2400
+        | image_tag:
+          loading: 'eager',
+          fetchpriority: 'high',
+          widths: '800,1200,1600,2000,2400',
+          sizes: '100vw',
+          alt: ''
+      }}
+    {%- else -%}
+      {% render 'mfi-asset-image', asset: 'mfi-hero.jpg', image_class: '', alt: '', eager: true %}
+    {%- endif -%}
+  </div>
+  <div class="mfi-about-hero__shade" aria-hidden="true"></div>
+  <div class="mfi-about-hero__content" data-mfi-about-reveal>
+    {%- if eyebrow != blank -%}
+      <p class="mfi-about__eyebrow">{{ eyebrow | escape }}</p>
+    {%- endif -%}
+    <h1 class="mfi-about__title mfi-about__title--lg">{{ heading | escape }}</h1>
+    {%- if kicker != blank -%}
+      <p class="mfi-about__kicker">{{ kicker | escape }}</p>
+    {%- endif -%}
+  </div>
+  <div class="mfi-about-hero__accent" aria-hidden="true"></div>
+</section>
+
+{% schema %}
+{
+  "name": "MFI | About Hero",
+  "tag": "section",
+  "class": "mfi-about-hero-host",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "OUR STORY"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading (H1)",
+      "default": "ABOUT US — MADE FROM IRON"
+    },
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Supporting headline",
+      "default": "MORE THAN FITNESS. A STRONGER YOU."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Background image",
+      "info": "Optional. Falls back to the approved MFI hero gym image. Do not upload fabricated founder portraits."
+    }
+  ],
+  "presets": [
+    {
+      "name": "MFI | About Hero"
+    }
+  ]
+}
+{% endschema %}

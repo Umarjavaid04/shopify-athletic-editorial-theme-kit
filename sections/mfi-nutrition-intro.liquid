@@ -1,0 +1,50 @@
+{%- liquid
+  assign s = section.settings
+  assign heading = s.heading | default: 'BETTER KNOWLEDGE. BETTER CHOICES.'
+-%}
+
+<section
+  id="MfiNutritionIntro-{{ section.id }}"
+  class="mfi-nu mfi-nu-intro"
+  aria-labelledby="MfiNutritionIntroHeading-{{ section.id }}"
+>
+  <div class="mfi-nu-intro__inner" data-mfi-nu-reveal>
+    <hr class="mfi-nu__rule" aria-hidden="true">
+    <h2 id="MfiNutritionIntroHeading-{{ section.id }}" class="mfi-nu__title">{{ heading | escape }}</h2>
+    <div class="mfi-nu__body">
+      {%- if s.body != blank -%}
+        {{ s.body }}
+      {%- else -%}
+        <p>
+          Nutrition is the fuel behind every session. Made From Iron shares practical guidance on meals, protein, and everyday food choices—so you can eat with clearer intent and support the work you put in the gym.
+        </p>
+        <p>
+          These articles come from Chris Dellutri’s original Made From Iron education: straightforward, experience-based, and written for lifters who want usable information—not hype.
+        </p>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "MFI Nu Intro",
+  "tag": "section",
+  "class": "mfi-nu-intro-host",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "BETTER KNOWLEDGE. BETTER CHOICES."
+    },
+    {
+      "type": "richtext",
+      "id": "body",
+      "label": "Body",
+      "default": "<p>Nutrition is the fuel behind every session. Made From Iron shares practical guidance on meals, protein, and everyday food choices—so you can eat with clearer intent and support the work you put in the gym.</p><p>These articles come from Chris Dellutri’s original Made From Iron education: straightforward, experience-based, and written for lifters who want usable information—not hype.</p>"
+    }
+  ],
+  "presets": [{ "name": "MFI Nu Intro" }]
+}
+{% endschema %}

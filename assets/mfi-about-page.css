@@ -1,0 +1,534 @@
+/* Made From Iron — Our Story / About page
+   Premium athletic editorial. Colors: #111111, #F5F3F0, #D83B3B */
+
+.mfi-about {
+  --mfi-ab-black: #111111;
+  --mfi-ab-cream: #f5f3f0;
+  --mfi-ab-red: #d83b3b;
+  --mfi-ab-muted: rgba(17, 17, 17, 0.72);
+  --mfi-ab-muted-inv: rgba(245, 243, 240, 0.78);
+  --mfi-ab-rule: rgba(17, 17, 17, 0.12);
+  --mfi-ab-max: 1216px;
+  --mfi-ab-prose: 736px;
+  --mfi-ab-wide: 832px;
+  box-sizing: border-box;
+  width: 100%;
+  color: var(--mfi-ab-black);
+  background: var(--mfi-ab-cream);
+  font-family: inherit;
+}
+
+.mfi-about *,
+.mfi-about *::before,
+.mfi-about *::after {
+  box-sizing: border-box;
+}
+
+.mfi-about__shell {
+  width: min(100% - 2.5rem, var(--mfi-ab-max));
+  margin-inline: auto;
+}
+
+.mfi-about__shell--narrow {
+  width: min(100% - 2.5rem, var(--mfi-ab-wide));
+}
+
+.mfi-about__prose {
+  max-width: var(--mfi-ab-prose);
+}
+
+.mfi-about__prose--center {
+  margin-inline: auto;
+  text-align: left;
+}
+
+.mfi-about__eyebrow {
+  margin: 0 0 0.9rem;
+  font-size: var(--mfi-type-eyebrow, clamp(11px, 0.8vw, 12px));
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--mfi-ab-red);
+  line-height: 1.4;
+}
+
+.mfi-about__title {
+  margin: 0 0 1.5rem;
+  font-size: var(--mfi-type-h2, clamp(25px, 2.8vw, 36px));
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.02;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: inherit;
+}
+
+.mfi-about__title--lg {
+  font-size: var(--mfi-type-h1, clamp(34px, 4vw, 56px));
+  font-weight: 800;
+  line-height: 1.02;
+}
+
+.mfi-about__kicker {
+  margin: 0 0 2rem;
+  font-size: var(--mfi-type-h3, clamp(19px, 1.6vw, 25px));
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1.35;
+  color: inherit;
+}
+
+.mfi-about__body {
+  font-size: var(--mfi-type-body, clamp(15px, 1.05vw, 17px));
+  line-height: 1.7;
+  letter-spacing: 0.01em;
+  color: var(--mfi-ab-muted);
+}
+
+.mfi-about__body > p {
+  margin: 0 0 1.15em;
+}
+
+.mfi-about__body > p:last-child {
+  margin-bottom: 0;
+}
+
+.mfi-about__body em {
+  font-style: italic;
+  color: inherit;
+}
+
+.mfi-about__body strong,
+.mfi-about__emphasis {
+  font-weight: 700;
+  color: var(--mfi-ab-black);
+}
+
+.mfi-about--invert .mfi-about__body {
+  color: var(--mfi-ab-muted-inv);
+}
+
+.mfi-about--invert .mfi-about__body strong,
+.mfi-about--invert .mfi-about__emphasis {
+  color: var(--mfi-ab-cream);
+}
+
+.mfi-about__rule {
+  display: block;
+  width: 3.25rem;
+  height: 3px;
+  margin: 0 0 1.75rem;
+  background: var(--mfi-ab-red);
+  border: 0;
+}
+
+.mfi-about__rule--center {
+  margin-inline: auto;
+}
+
+/* Reveal */
+.mfi-about [data-mfi-about-reveal] {
+  opacity: 0;
+  transform: translateY(1.15rem);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.mfi-about [data-mfi-about-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mfi-about [data-mfi-about-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ——— Hero ——— */
+.mfi-about-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: clamp(22rem, 58vh, 34rem);
+  display: flex;
+  align-items: flex-end;
+  background: var(--mfi-ab-black);
+  color: var(--mfi-ab-cream);
+  padding: clamp(4.5rem, 10vw, 7.5rem) 0 clamp(3.25rem, 7vw, 5rem);
+}
+
+.mfi-about-hero__media,
+.mfi-about-hero__media picture,
+.mfi-about-hero__media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.mfi-about-hero__media img {
+  object-fit: cover;
+  object-position: center 35%;
+  filter: grayscale(1) contrast(1.05) brightness(0.55);
+}
+
+.mfi-about-hero__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(17, 17, 17, 0.92) 0%, rgba(17, 17, 17, 0.72) 42%, rgba(17, 17, 17, 0.45) 100%),
+    linear-gradient(0deg, rgba(17, 17, 17, 0.85) 0%, transparent 55%);
+  z-index: 1;
+}
+
+.mfi-about-hero__content {
+  position: relative;
+  z-index: 2;
+  width: min(100% - 2.5rem, var(--mfi-ab-max));
+  margin-inline: auto;
+  max-width: 48rem;
+}
+
+.mfi-about-hero .mfi-about__eyebrow {
+  color: var(--mfi-ab-red);
+}
+
+.mfi-about-hero .mfi-about__title {
+  color: var(--mfi-ab-cream);
+  margin-bottom: 1rem;
+}
+
+.mfi-about-hero .mfi-about__kicker {
+  color: rgba(245, 243, 240, 0.88);
+  margin-bottom: 0;
+}
+
+.mfi-about-hero__accent {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--mfi-ab-red);
+  z-index: 3;
+}
+
+/* ——— Our Story split ——— */
+.mfi-about-story {
+  padding: clamp(3.5rem, 8vw, 6.5rem) 0;
+  background: var(--mfi-ab-cream);
+}
+
+.mfi-about-story__grid {
+  width: min(100% - 2.5rem, var(--mfi-ab-max));
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+}
+
+.mfi-about-story__visual {
+  position: relative;
+  min-height: clamp(22rem, 52vw, 34rem);
+  overflow: hidden;
+  background: #1a1a1a;
+}
+
+.mfi-about-story__visual img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: grayscale(0.35) contrast(1.05);
+}
+
+.mfi-about-story__visual::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 55%, rgba(17, 17, 17, 0.35));
+  pointer-events: none;
+}
+
+.mfi-about-story__frame {
+  position: absolute;
+  inset: 1rem;
+  border: 1px solid rgba(245, 243, 240, 0.28);
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* ——— Everyone ——— */
+.mfi-about-everyone {
+  padding: clamp(3.5rem, 8vw, 6rem) 0;
+  background: #ebe7e1;
+  border-block: 1px solid var(--mfi-ab-rule);
+}
+
+.mfi-about-everyone__inner {
+  width: min(100% - 2.5rem, var(--mfi-ab-wide));
+  margin-inline: auto;
+}
+
+.mfi-about-everyone__lead {
+  font-size: clamp(18px, 1.4vw, 22px);
+  line-height: 1.55;
+  font-weight: 600;
+  color: var(--mfi-ab-black);
+  margin: 0 0 1.5rem;
+}
+
+/* ——— Mental Strength (centerpiece) ——— */
+.mfi-about-mental {
+  position: relative;
+  padding: clamp(4rem, 9vw, 7.5rem) 0;
+  background: var(--mfi-ab-black);
+  color: var(--mfi-ab-cream);
+  overflow: hidden;
+}
+
+.mfi-about-mental::before {
+  content: '';
+  position: absolute;
+  top: -10%;
+  right: -8%;
+  width: min(42vw, 28rem);
+  height: min(42vw, 28rem);
+  border: 1px solid rgba(216, 59, 59, 0.28);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.mfi-about-mental::after {
+  content: '';
+  position: absolute;
+  bottom: 8%;
+  left: -6%;
+  width: min(30vw, 18rem);
+  height: min(30vw, 18rem);
+  border: 1px solid rgba(245, 243, 240, 0.08);
+  pointer-events: none;
+}
+
+.mfi-about-mental__layout {
+  position: relative;
+  z-index: 1;
+  width: min(100% - 2.5rem, var(--mfi-ab-max));
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: start;
+}
+
+.mfi-about-mental__aside {
+  position: sticky;
+  top: 6.5rem;
+}
+
+.mfi-about-mental__aside .mfi-about__title {
+  color: var(--mfi-ab-cream);
+  font-size: var(--mfi-type-h2, clamp(25px, 2.8vw, 36px));
+  max-width: 14ch;
+}
+
+.mfi-about-mental__pull {
+  margin: 2rem 0 0;
+  padding: 1.25rem 0 0;
+  border-top: 3px solid var(--mfi-ab-red);
+  font-size: clamp(18px, 1.5vw, 24px);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+  color: var(--mfi-ab-cream);
+  max-width: 22ch;
+}
+
+.mfi-about-mental__main .mfi-about__body {
+  max-width: var(--mfi-ab-prose);
+}
+
+.mfi-about-mental__beat,
+.mfi-about__body .mfi-about__beat {
+  display: block;
+  margin: 1.75rem 0;
+  font-size: var(--mfi-type-h3, clamp(19px, 1.6vw, 25px));
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--mfi-ab-cream);
+  line-height: 1.25;
+}
+
+.mfi-about-progress {
+  margin-top: clamp(2.5rem, 5vw, 3.75rem);
+  padding: clamp(1.75rem, 3.5vw, 2.5rem);
+  background: rgba(245, 243, 240, 0.04);
+  border: 1px solid rgba(245, 243, 240, 0.12);
+  border-left: 4px solid var(--mfi-ab-red);
+}
+
+.mfi-about-progress__label {
+  margin: 0 0 0.35rem;
+  font-size: var(--mfi-type-eyebrow, clamp(11px, 0.8vw, 12px));
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--mfi-ab-red);
+}
+
+.mfi-about-progress__title {
+  margin: 0 0 1.25rem;
+  font-size: var(--mfi-type-h3, clamp(19px, 1.6vw, 25px));
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  line-height: 1.05;
+  color: var(--mfi-ab-cream);
+}
+
+/* ——— Mission ——— */
+.mfi-about-mission {
+  padding: clamp(3.75rem, 8vw, 6.5rem) 0;
+  background: var(--mfi-ab-cream);
+}
+
+.mfi-about-mission__inner {
+  width: min(100% - 2.5rem, var(--mfi-ab-max));
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(12rem, 18rem) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: start;
+}
+
+.mfi-about-mission__rail {
+  border-top: 3px solid var(--mfi-ab-red);
+  padding-top: 1.25rem;
+}
+
+.mfi-about-mission__rail .mfi-about__title {
+  font-size: var(--mfi-type-h2, clamp(25px, 2.8vw, 36px));
+  margin-bottom: 0;
+}
+
+.mfi-about-mission__statement {
+  margin: 1.75rem 0 0;
+  max-width: var(--mfi-ab-prose);
+  font-size: clamp(18px, 1.4vw, 22px);
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--mfi-ab-black);
+}
+
+/* ——— Welcome ——— */
+.mfi-about-welcome {
+  position: relative;
+  padding: clamp(4.25rem, 10vw, 7.5rem) 0;
+  background: var(--mfi-ab-black);
+  color: var(--mfi-ab-cream);
+  text-align: center;
+  overflow: hidden;
+}
+
+.mfi-about-welcome__inner {
+  position: relative;
+  z-index: 1;
+  width: min(100% - 2.5rem, 46rem);
+  margin-inline: auto;
+}
+
+.mfi-about-welcome .mfi-about__title {
+  color: var(--mfi-ab-cream);
+}
+
+.mfi-about-welcome .mfi-about__body {
+  text-align: left;
+  max-width: var(--mfi-ab-prose);
+  margin-inline: auto;
+}
+
+.mfi-about-welcome__highlight {
+  margin: 2.25rem auto;
+  max-width: 34rem;
+  padding: 1.5rem 1.25rem;
+  border-block: 1px solid rgba(245, 243, 240, 0.18);
+  font-size: var(--mfi-type-h3, clamp(19px, 1.6vw, 25px));
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--mfi-ab-cream);
+  text-wrap: balance;
+}
+
+.mfi-about-welcome__tagline {
+  margin: 2.5rem 0 0;
+  font-size: var(--mfi-type-excerpt, clamp(14px, 1vw, 15px));
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.55;
+  color: var(--mfi-ab-red);
+}
+
+.mfi-about-welcome__glow {
+  position: absolute;
+  inset: auto 50% -20% auto;
+  translate: 50% 0;
+  width: min(70vw, 36rem);
+  height: min(70vw, 36rem);
+  background: radial-gradient(circle, rgba(216, 59, 59, 0.18) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* Responsive */
+@media (max-width: 989px) {
+  .mfi-about-story__grid,
+  .mfi-about-mental__layout,
+  .mfi-about-mission__inner {
+    grid-template-columns: 1fr;
+  }
+
+  .mfi-about-story__visual {
+    min-height: 18rem;
+    order: -1;
+  }
+
+  .mfi-about-mental__aside {
+    position: static;
+  }
+
+  .mfi-about-mental__aside .mfi-about__title {
+    max-width: none;
+  }
+
+  .mfi-about-mental__pull {
+    max-width: 28ch;
+  }
+}
+
+@media (max-width: 749px) {
+  .mfi-about__shell,
+  .mfi-about__shell--narrow,
+  .mfi-about-story__grid,
+  .mfi-about-everyone__inner,
+  .mfi-about-mental__layout,
+  .mfi-about-mission__inner,
+  .mfi-about-welcome__inner,
+  .mfi-about-hero__content {
+    width: min(100% - 1.5rem, var(--mfi-ab-max));
+  }
+
+  .mfi-about-hero {
+    min-height: 20rem;
+    padding-top: 4rem;
+  }
+
+  .mfi-about-progress {
+    padding: 1.35rem 1.1rem;
+  }
+}

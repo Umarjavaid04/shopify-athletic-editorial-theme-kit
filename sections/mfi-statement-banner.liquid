@@ -1,0 +1,332 @@
+{% comment %}
+  MFI Statement Banner - "BUILT FOR THE WORK."
+  Shopify OS 2.0 full-width high-impact athletic banner with customizable colors and typography.
+{% endcomment %}
+
+{% liquid
+  assign s = section.settings
+  assign highlight_color = s.highlight_color | default: '#ce3635'
+%}
+
+<section
+  id="MfiStatementBanner-{{ section.id }}"
+  class="mfi-banner-section"
+  style="
+    --mfi-sb-bg: {{ s.bg_color }};
+    --mfi-sb-text: {{ s.text_color }};
+    --mfi-sb-highlight: {{ highlight_color }};
+    --mfi-sb-divider: {{ s.divider_color }};
+    --mfi-sb-pt: {{ s.padding_top }}px;
+    --mfi-sb-pb: {{ s.padding_bottom }}px;
+    --mfi-sb-pt-m: {{ s.mobile_padding_top }}px;
+    --mfi-sb-pb-m: {{ s.mobile_padding_bottom }}px;
+    --mfi-sb-max-w: {{ s.max_width }}px;
+    --mfi-sb-title-size: {{ s.title_size }}px;
+    --mfi-sb-title-size-m: {{ s.mobile_title_size }}px;
+    --mfi-sb-sub-size: {{ s.subtitle_size }}px;
+    --mfi-sb-sub-size-m: {{ s.mobile_subtitle_size }}px;
+  "
+>
+  <div class="mfi-sb-container">
+    <div class="mfi-sb-inner">
+      <div class="mfi-sb-left">
+        <h2 class="mfi-sb-title">
+          <span>{{ s.heading_main | default: 'BUILT FOR THE' }}</span>
+          <span class="mfi-sb-highlight">{{ product.metafields.custom.statement_highlight | default: s.heading_highlight | default: 'WORK.' }}</span>
+        </h2>
+      </div>
+
+      {% if s.show_divider %}
+        <div class="mfi-sb-divider" aria-hidden="true"></div>
+      {% endif %}
+
+      <div class="mfi-sb-right">
+        <p class="mfi-sb-subtitle">
+          {{ product.metafields.custom.statement_subtitle | default: s.subtitle | default: 'Made for the hours you put in, the progress you earn, and the mindset you carry beyond the gym.' }}
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  #MfiStatementBanner-{{ section.id }} {
+    background-color: var(--mfi-sb-bg);
+    color: var(--mfi-sb-text);
+    padding-top: var(--mfi-sb-pt);
+    padding-bottom: var(--mfi-sb-pb);
+    border-top: {{ s.border_top_width }}px solid {{ s.border_top_color }};
+    border-bottom: {{ s.border_bottom_width }}px solid {{ s.border_bottom_color }};
+  }
+  .mfi-sb-container {
+    max-width: var(--mfi-sb-max-w);
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+  .mfi-sb-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+  }
+  .mfi-sb-left {
+    flex-shrink: 0;
+  }
+  .mfi-sb-title {
+    font-size: var(--mfi-sb-title-size);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    margin: 0;
+    color: var(--mfi-sb-text);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .mfi-sb-highlight {
+    color: var(--mfi-sb-highlight);
+  }
+  .mfi-sb-divider {
+    width: 1px;
+    height: 48px;
+    background-color: var(--mfi-sb-divider);
+    flex-shrink: 0;
+  }
+  .mfi-sb-right {
+    max-width: 540px;
+  }
+  .mfi-sb-subtitle {
+    font-size: var(--mfi-sb-sub-size);
+    line-height: 1.45;
+    color: var(--mfi-sb-text);
+    opacity: 0.92;
+    margin: 0;
+    font-weight: 400;
+  }
+
+  @media (max-width: 899px) {
+    #MfiStatementBanner-{{ section.id }} {
+      padding-top: var(--mfi-sb-pt-m);
+      padding-bottom: var(--mfi-sb-pb-m);
+    }
+    .mfi-sb-container {
+      padding: 0 20px;
+    }
+    .mfi-sb-inner {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .mfi-sb-divider {
+      width: 60px;
+      height: 1px;
+    }
+    .mfi-sb-title {
+      font-size: var(--mfi-sb-title-size-m);
+    }
+    .mfi-sb-subtitle {
+      font-size: var(--mfi-sb-sub-size-m);
+      max-width: 100%;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "MFI Statement Banner",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Typography & Content"
+    },
+    {
+      "type": "text",
+      "id": "heading_main",
+      "label": "Heading Text (Prefix)",
+      "default": "BUILT FOR THE"
+    },
+    {
+      "type": "text",
+      "id": "heading_highlight",
+      "label": "Heading Highlighted Word",
+      "default": "WORK."
+    },
+    {
+      "type": "color",
+      "id": "highlight_color",
+      "label": "Highlight Color (Red)",
+      "default": "#ce3635"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "Subtitle Text",
+      "default": "Made for the hours you put in, the progress you earn, and the mindset you carry beyond the gym."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_divider",
+      "label": "Show Vertical Divider",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "divider_color",
+      "label": "Divider Line Color",
+      "default": "rgba(255, 255, 255, 0.3)"
+    },
+    {
+      "type": "header",
+      "content": "Font Sizes"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "min": 24,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "label": "Desktop Title Font Size",
+      "default": 38
+    },
+    {
+      "type": "range",
+      "id": "mobile_title_size",
+      "min": 20,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "Mobile Title Font Size",
+      "default": 26
+    },
+    {
+      "type": "range",
+      "id": "subtitle_size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Desktop Subtitle Font Size",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "mobile_subtitle_size",
+      "min": 11,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "label": "Mobile Subtitle Font Size",
+      "default": 13
+    },
+    {
+      "type": "header",
+      "content": "Colors & Layout"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "border_top_width",
+      "min": 0,
+      "max": 6,
+      "step": 1,
+      "unit": "px",
+      "label": "Border Top Width",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "border_top_color",
+      "label": "Border Top Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "border_bottom_width",
+      "min": 0,
+      "max": 6,
+      "step": 1,
+      "unit": "px",
+      "label": "Border Bottom Width",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "border_bottom_color",
+      "label": "Border Bottom Color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "min": 1000,
+      "max": 1600,
+      "step": 20,
+      "unit": "px",
+      "label": "Max Container Width",
+      "default": 1360
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 16,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Desktop Padding Top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 16,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Desktop Padding Bottom",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "min": 12,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Mobile Padding Top",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "min": 12,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Mobile Padding Bottom",
+      "default": 28
+    }
+  ],
+  "presets": [
+    {
+      "name": "MFI Statement Banner"
+    }
+  ]
+}
+{% endschema %}
+

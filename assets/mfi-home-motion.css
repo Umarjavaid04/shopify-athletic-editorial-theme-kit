@@ -1,0 +1,25 @@
+/* Only the homepage sections opting into MFI motion receive these accents. */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  [data-mfi-motion-enabled] :is(.mfi-blog__card, .ptop__card-wrap, .mfi-categories__card) {
+    transition: translate 220ms ease;
+  }
+  [data-mfi-motion-enabled] :is(.mfi-blog__card, .ptop__card-wrap):hover {
+    translate: 0 -3px;
+  }
+  [data-mfi-motion-enabled] :is(.mfi-approach__link, .ptop__link, .mfi-blog__cta) {
+    text-underline-offset: 5px;
+    transition: text-decoration-color 180ms ease, color 180ms ease;
+  }
+  [data-mfi-motion-enabled] :is(.mfi-approach__link, .ptop__link, .mfi-blog__cta):hover {
+    text-decoration: underline;
+    text-decoration-color: var(--mfi-home-red, #d83b3b);
+  }
+  [data-mfi-motion-enabled] .mfi-categories__image,
+  [data-mfi-motion-enabled] .ptop__image {
+    transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [data-mfi-motion-enabled] .mfi-categories__card:hover .mfi-categories__image,
+  [data-mfi-motion-enabled] .ptop__card:hover .ptop__image {
+    transform: scale(1.04);
+  }
+}

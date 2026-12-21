@@ -1,0 +1,109 @@
+{%- liquid
+  assign s = section.settings
+  assign heading = s.heading | default: 'CONTINUE EXPLORING'
+-%}
+
+<section
+  id="MfiEducationContinue-{{ section.id }}"
+  class="mfi-ed mfi-ed-continue"
+  aria-labelledby="MfiEducationContinueHeading-{{ section.id }}"
+>
+  <div class="mfi-ed-continue__inner" data-mfi-ed-reveal>
+    <p class="mfi-ed__eyebrow">{{ s.eyebrow | default: 'MORE FROM MFI' | escape }}</p>
+    <h2 id="MfiEducationContinueHeading-{{ section.id }}" class="mfi-ed__title">{{ heading | escape }}</h2>
+    <div class="mfi-ed-continue__links">
+      {%- if s.link_1_url != blank and s.link_1_title != blank -%}
+        <a class="mfi-ed-continue__link" href="{{ s.link_1_url }}">
+          <p class="mfi-ed-continue__link-label">{{ s.link_1_label | default: 'Training' | escape }}</p>
+          <p class="mfi-ed-continue__link-title">{{ s.link_1_title | escape }}</p>
+        </a>
+      {%- endif -%}
+      {%- if s.link_2_url != blank and s.link_2_title != blank -%}
+        <a class="mfi-ed-continue__link" href="{{ s.link_2_url }}">
+          <p class="mfi-ed-continue__link-label">{{ s.link_2_label | default: 'Nutrition' | escape }}</p>
+          <p class="mfi-ed-continue__link-title">{{ s.link_2_title | escape }}</p>
+        </a>
+      {%- endif -%}
+      {%- if s.link_3_url != blank and s.link_3_title != blank -%}
+        <a class="mfi-ed-continue__link" href="{{ s.link_3_url }}">
+          <p class="mfi-ed-continue__link-label">{{ s.link_3_label | default: 'Brand' | escape }}</p>
+          <p class="mfi-ed-continue__link-title">{{ s.link_3_title | escape }}</p>
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "MFI Ed Continue",
+  "tag": "section",
+  "class": "mfi-ed-continue-host",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "MORE FROM MFI"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "CONTINUE EXPLORING"
+    },
+    {
+      "type": "text",
+      "id": "link_1_label",
+      "label": "Link 1 label",
+      "default": "TRAINING"
+    },
+    {
+      "type": "text",
+      "id": "link_1_title",
+      "label": "Link 1 title",
+      "default": "TRAINING HUB"
+    },
+    {
+      "type": "url",
+      "id": "link_1_url",
+      "label": "Link 1 URL"
+    },
+    {
+      "type": "text",
+      "id": "link_2_label",
+      "label": "Link 2 label",
+      "default": "NUTRITION"
+    },
+    {
+      "type": "text",
+      "id": "link_2_title",
+      "label": "Link 2 title",
+      "default": "NUTRITION HUB"
+    },
+    {
+      "type": "url",
+      "id": "link_2_url",
+      "label": "Link 2 URL"
+    },
+    {
+      "type": "text",
+      "id": "link_3_label",
+      "label": "Link 3 label",
+      "default": "BRAND"
+    },
+    {
+      "type": "text",
+      "id": "link_3_title",
+      "label": "Link 3 title",
+      "default": "OUR STORY"
+    },
+    {
+      "type": "url",
+      "id": "link_3_url",
+      "label": "Link 3 URL"
+    }
+  ],
+  "presets": [{ "name": "MFI Ed Continue" }]
+}
+{% endschema %}

@@ -1,0 +1,102 @@
+{{ 'mfi-reference-tables.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'mfi-reference-tables.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign initial = section.settings.initial_category | default: 'strength'
+  assign json_url = 'mfi-supplements-reference-data.json' | asset_url
+  assign base = pages.nutrition.url | default: '/pages/nutrition'
+  assign hub_url = base | append: '?view=mfi-supplements'
+  assign view_strength = base | append: '?view=mfi-supp-strength'
+  assign view_weight_loss = base | append: '?view=mfi-supp-weight-loss'
+  assign view_general_health = base | append: '?view=mfi-supp-general-health'
+-%}
+
+<section
+  id="MfiSupplementsRef-{{ section.id }}"
+  class="mfi-ref mfi-ref--supplements"
+  data-mfi-supplements-ref
+  data-json-url="{{ json_url | escape }}"
+  data-initial-category="{{ initial | escape }}"
+  data-view-strength="{{ view_strength | escape }}"
+  data-view-weight-loss="{{ view_weight_loss | escape }}"
+  data-view-general-health="{{ view_general_health | escape }}"
+  aria-label="Supplements reference tables"
+>
+  <div class="mfi-ref__wrap">
+    <p class="mfi-ref__back">
+      <a href="{{ hub_url }}">← All Supplements</a>
+    </p>
+    <p class="mfi-ref__eyebrow">{{ section.settings.eyebrow | default: 'SUPPLEMENTS REFERENCE' | escape }}</p>
+    <h1 class="mfi-ref__title">{{ section.settings.heading | default: 'SUPPLEMENT DATABASE' | escape }}</h1>
+    {%- if section.settings.lede != blank -%}
+      <p class="mfi-ref__lede">{{ section.settings.lede | escape }}</p>
+    {%- endif -%}
+
+    <div class="mfi-ref__toolbar">
+      <div class="mfi-ref__cats" data-ref-cats role="toolbar" aria-label="Supplement categories"></div>
+      <div class="mfi-ref__search">
+        <label for="MfiSuppSearch-{{ section.id }}">Search supplements</label>
+        <input
+          id="MfiSuppSearch-{{ section.id }}"
+          type="search"
+          data-ref-search
+          placeholder="Search name or description…"
+          autocomplete="off"
+        >
+      </div>
+    </div>
+
+    <div class="mfi-ref__meta-row">
+      <p class="mfi-ref__count" data-ref-count>Loading reference data…</p>
+    </div>
+
+    <div data-ref-panels></div>
+    <p class="mfi-ref__empty" data-ref-empty>No supplements match your search in this category.</p>
+
+    <div class="mfi-ref__attrib">
+      <p class="mfi-ref__source">
+        Historical reference descriptions for education only. Not medical advice — no purchase links or dosage guidance are included.
+      </p>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "MFI Supplements Reference",
+  "tag": "section",
+  "class": "mfi-supplements-reference-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "SUPPLEMENTS REFERENCE"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "SUPPLEMENT DATABASE"
+    },
+    {
+      "type": "textarea",
+      "id": "lede",
+      "label": "Supporting text",
+      "default": "Browse Strength, Weight Loss, and General Health reference entries. Search within the selected category."
+    },
+    {
+      "type": "select",
+      "id": "initial_category",
+      "label": "Initial category",
+      "options": [
+        { "value": "strength", "label": "Strength" },
+        { "value": "weight-loss", "label": "Weight Loss" },
+        { "value": "general-health", "label": "General Health" }
+      ],
+      "default": "strength"
+    }
+  ],
+  "presets": [{ "name": "MFI Supplements Reference" }]
+}
+{% endschema %}

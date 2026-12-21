@@ -1,0 +1,80 @@
+{%- liquid
+  assign s = section.settings
+  assign heading = s.heading | default: 'CONTINUE EXPLORING'
+-%}
+
+<section
+  id="MfiTrainingExplore-{{ section.id }}"
+  class="mfi-tr mfi-tr-explore"
+  aria-labelledby="MfiTrainingExploreHeading-{{ section.id }}"
+>
+  <div class="mfi-tr-explore__inner" data-mfi-tr-reveal>
+    <hr class="mfi-tr__rule" aria-hidden="true">
+    <h2 id="MfiTrainingExploreHeading-{{ section.id }}" class="mfi-tr__title">{{ heading | escape }}</h2>
+    <div class="mfi-tr-explore__links">
+      {%- if s.link_1_url != blank and s.link_1_title != blank -%}
+        <a class="mfi-tr-explore__link" href="{{ s.link_1_url }}">
+          <p class="mfi-tr-explore__link-label">{{ s.link_1_label | default: 'Explore' | escape }}</p>
+          <p class="mfi-tr-explore__link-title">{{ s.link_1_title | escape }}</p>
+        </a>
+      {%- endif -%}
+      {%- if s.link_2_url != blank and s.link_2_title != blank -%}
+        <a class="mfi-tr-explore__link" href="{{ s.link_2_url }}">
+          <p class="mfi-tr-explore__link-label">{{ s.link_2_label | default: 'Explore' | escape }}</p>
+          <p class="mfi-tr-explore__link-title">{{ s.link_2_title | escape }}</p>
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "MFI | Training Explore",
+  "tag": "section",
+  "class": "mfi-tr-explore-host",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "CONTINUE EXPLORING"
+    },
+    {
+      "type": "text",
+      "id": "link_1_label",
+      "label": "Link 1 label",
+      "default": "BRAND"
+    },
+    {
+      "type": "text",
+      "id": "link_1_title",
+      "label": "Link 1 title",
+      "default": "OUR STORY"
+    },
+    {
+      "type": "url",
+      "id": "link_1_url",
+      "label": "Link 1 URL"
+    },
+    {
+      "type": "text",
+      "id": "link_2_label",
+      "label": "Link 2 label",
+      "default": "SHOP"
+    },
+    {
+      "type": "text",
+      "id": "link_2_title",
+      "label": "Link 2 title",
+      "default": "APPAREL"
+    },
+    {
+      "type": "url",
+      "id": "link_2_url",
+      "label": "Link 2 URL"
+    }
+  ],
+  "presets": [{ "name": "MFI | Training Explore" }]
+}
+{% endschema %}

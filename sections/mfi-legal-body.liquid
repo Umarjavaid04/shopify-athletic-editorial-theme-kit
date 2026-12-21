@@ -1,0 +1,56 @@
+{{ 'mfi-legal-page.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'mfi-legal-page.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign s = section.settings
+  assign toc_label = s.toc_label | default: 'ON THIS PAGE'
+-%}
+
+<section class="mfi-lg mfi-lg-body" aria-label="{{ page.title | escape }} content">
+  <div class="mfi-lg-body__inner mfi-lg-body__inner--split" data-mfi-legal-layout>
+    <nav class="mfi-lg-toc" data-mfi-legal-toc hidden aria-label="{{ toc_label | escape }}">
+      <p class="mfi-lg-toc__label">{{ toc_label | escape }}</p>
+      <ul class="mfi-lg-toc__list" data-mfi-legal-toc-list></ul>
+    </nav>
+
+    <div class="mfi-lg-jump" data-mfi-legal-jump hidden>
+      <p class="mfi-lg-jump__label" id="MfiLegalJumpLabel-{{ section.id }}">{{ toc_label | escape }}</p>
+      <label class="visually-hidden" for="MfiLegalJump-{{ section.id }}">Jump to a section</label>
+      <select
+        class="mfi-lg-jump__select"
+        id="MfiLegalJump-{{ section.id }}"
+        data-mfi-legal-jump-select
+        aria-labelledby="MfiLegalJumpLabel-{{ section.id }}"
+      >
+        <option value="">Jump to a section</option>
+      </select>
+    </div>
+
+    <article class="mfi-lg-content">
+      {%- if s.intro != blank -%}
+        <p class="mfi-lg__lead" style="color: rgba(17,17,17,.72); margin-bottom: 1.5rem;">{{ s.intro | escape }}</p>
+      {%- endif -%}
+      <div class="rte" data-mfi-legal-content>
+        {{ page.content }}
+      </div>
+    </article>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "MFI Legal Body",
+  "tag": "section",
+  "class": "mfi-legal-body-host",
+  "settings": [
+    { "type": "text", "id": "toc_label", "label": "TOC label", "default": "ON THIS PAGE" },
+    {
+      "type": "textarea",
+      "id": "intro",
+      "label": "Optional intro above body",
+      "info": "Leave blank to show only the Shopify page body. Never invent legal terms."
+    }
+  ],
+  "presets": [{ "name": "MFI Legal Body" }]
+}
+{% endschema %}

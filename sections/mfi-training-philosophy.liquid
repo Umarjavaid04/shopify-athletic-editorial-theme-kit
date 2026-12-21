@@ -1,0 +1,54 @@
+{%- liquid
+  assign s = section.settings
+  assign heading = s.heading | default: 'PROGRESS IS BUILT THROUGH CONSISTENCY.'
+-%}
+
+<section
+  id="MfiTrainingPhilosophy-{{ section.id }}"
+  class="mfi-tr mfi-tr-philosophy"
+  aria-labelledby="MfiTrainingPhilosophyHeading-{{ section.id }}"
+>
+  <div class="mfi-tr-philosophy__inner" data-mfi-tr-reveal>
+    <p class="mfi-tr__eyebrow">{{ s.eyebrow | default: 'PHILOSOPHY' | escape }}</p>
+    <hr class="mfi-tr__rule" aria-hidden="true">
+    <h2 id="MfiTrainingPhilosophyHeading-{{ section.id }}" class="mfi-tr__title">{{ heading | escape }}</h2>
+    <div class="mfi-tr__body">
+      {%- if s.body != blank -%}
+        {{ s.body }}
+      {%- else -%}
+        <p>
+          Strength grows from repeatable work. Show up, learn the fundamentals, recover, and return. Made From Iron training education is built for that kind of progress—steady, intentional, and earned.
+        </p>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "MFI | Training Philosophy",
+  "tag": "section",
+  "class": "mfi-tr-philosophy-host",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "PHILOSOPHY"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "PROGRESS IS BUILT THROUGH CONSISTENCY."
+    },
+    {
+      "type": "richtext",
+      "id": "body",
+      "label": "Body",
+      "default": "<p>Strength grows from repeatable work. Show up, learn the fundamentals, recover, and return. Made From Iron training education is built for that kind of progress—steady, intentional, and earned.</p>"
+    }
+  ],
+  "presets": [{ "name": "MFI | Training Philosophy" }]
+}
+{% endschema %}

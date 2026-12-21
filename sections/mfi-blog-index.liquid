@@ -1,0 +1,99 @@
+{{ 'mfi-storefront-pages.css' | asset_url | stylesheet_tag }}
+{%- liquid
+  assign s = section.settings
+  assign hub_url = s.hub_url
+  if hub_url == blank
+    case blog.handle
+      when 'training'
+        assign hub_url = '/pages/training'
+      when 'nutrition'
+        assign hub_url = '/pages/nutrition'
+      when 'education'
+        assign hub_url = '/pages/education'
+    endcase
+  endif
+-%}
+
+<section class="mfi-sf">
+  <div class="mfi-sf__hero">
+    <div class="mfi-sf__hero-accent" aria-hidden="true"></div>
+    <div class="mfi-sf__hero-inner">
+      <p class="mfi-sf__eyebrow">{{ blog.title | upcase | escape }}</p>
+      <h1 class="mfi-sf__title">
+        {%- if s.heading != blank -%}
+          {{ s.heading | escape }}
+        {%- else -%}
+          {{ blog.title | upcase | escape }}
+        {%- endif -%}
+      </h1>
+      <hr class="mfi-sf__rule" aria-hidden="true">
+      {%- if s.intro != blank -%}
+        <p class="mfi-sf__lead">{{ s.intro | escape }}</p>
+      {%- endif -%}
+      {%- if hub_url != blank -%}
+        <div class="mfi-sf__actions">
+          <a class="mfi-sf__btn mfi-sf__btn--light" href="{{ hub_url }}">{{ s.hub_label | default: 'VIEW HUB' | escape }}</a>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+
+  <div class="mfi-sf__body">
+    {%- paginate blog.articles by s.articles_per_page -%}
+      {%- if blog.articles_count == 0 -%}
+        <p class="mfi-sf-empty">{{ s.empty_text | default: 'No published articles yet.' | escape }}</p>
+      {%- else -%}
+        <div>
+          {%- for article in blog.articles -%}
+            <a class="mfi-sf-card" href="{{ article.url }}">
+              <p class="mfi-sf-card__meta">
+                {{ blog.title | upcase | escape }}
+                {%- if s.show_date -%}
+                  · {{ article.published_at | date: '%b %d, %Y' }}
+                {%- endif -%}
+              </p>
+              <h2 class="mfi-sf-card__title">{{ article.title | escape }}</h2>
+              {%- if article.excerpt != blank -%}
+                <p class="mfi-sf-card__excerpt">{{ article.excerpt | strip_html | truncate: 180 | escape }}</p>
+              {%- elsif article.content != blank -%}
+                <p class="mfi-sf-card__excerpt">{{ article.content | strip_html | truncate: 180 | escape }}</p>
+              {%- endif -%}
+              {%- if article.image != blank and s.show_image -%}
+                <div class="mfi-sf-product__media" style="margin-top: 0.9rem; max-width: 26rem;">
+                  {{ article.image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '360,540,720,900', sizes: '(min-width: 750px) 420px, 90vw', alt: article.title }}
+                </div>
+              {%- endif -%}
+            </a>
+          {%- endfor -%}
+        </div>
+        {%- if paginate.pages > 1 -%}
+          {% render 'pagination', paginate: paginate %}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endpaginate -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "MFI Blog Index",
+  "tag": "section",
+  "class": "mfi-blog-index-host",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading override" },
+    {
+      "type": "textarea",
+      "id": "intro",
+      "label": "Intro",
+      "default": "Published articles from Made From Iron."
+    },
+    { "type": "checkbox", "id": "show_date", "label": "Show publish date", "default": true },
+    { "type": "checkbox", "id": "show_image", "label": "Show article image when available", "default": true },
+    { "type": "range", "id": "articles_per_page", "label": "Articles per page", "min": 4, "max": 24, "step": 2, "default": 12 },
+    { "type": "text", "id": "empty_text", "label": "Empty state", "default": "No published articles yet." },
+    { "type": "text", "id": "hub_label", "label": "Hub link label", "default": "VIEW HUB" },
+    { "type": "url", "id": "hub_url", "label": "Hub URL override" }
+  ],
+  "presets": [{ "name": "MFI Blog Index" }]
+}
+{% endschema %}

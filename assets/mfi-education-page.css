@@ -1,0 +1,458 @@
+/* Made From Iron — Education hub
+   Distinct from Training/Nutrition. Uses shared --mfi-type-* tokens. */
+
+.mfi-ed {
+  --mfi-ed-black: #111111;
+  --mfi-ed-cream: #f5f3f0;
+  --mfi-ed-sand: #ebe7e1;
+  --mfi-ed-red: #d83b3b;
+  --mfi-ed-muted: rgba(17, 17, 17, 0.72);
+  --mfi-ed-muted-inv: rgba(245, 243, 240, 0.78);
+  --mfi-ed-rule: rgba(17, 17, 17, 0.12);
+  --mfi-ed-max: var(--mfi-section-max, 76rem);
+  --mfi-ed-wide: 832px;
+  box-sizing: border-box;
+  width: 100%;
+  color: var(--mfi-ed-black);
+  background: var(--mfi-ed-cream);
+  font-family: inherit;
+}
+
+.mfi-ed *,
+.mfi-ed *::before,
+.mfi-ed *::after {
+  box-sizing: border-box;
+}
+
+.mfi-ed__eyebrow {
+  margin: 0 0 0.9rem;
+  font-size: var(--mfi-type-eyebrow, clamp(11px, 0.8vw, 12px));
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mfi-ed-red);
+  line-height: 1.4;
+}
+
+.mfi-ed__title {
+  margin: 0 0 1.35rem;
+  font-size: var(--mfi-type-h2, clamp(25px, 2.8vw, 36px));
+  font-weight: 800;
+  letter-spacing: 0.015em;
+  line-height: 1.08;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: inherit;
+}
+
+.mfi-ed__title--lg {
+  font-size: var(--mfi-type-h1, clamp(34px, 4vw, 56px));
+  font-weight: 800;
+  line-height: 1.02;
+}
+
+.mfi-ed__body {
+  font-size: var(--mfi-type-body, clamp(15px, 1.05vw, 17px));
+  line-height: 1.65;
+  letter-spacing: 0.005em;
+  color: var(--mfi-ed-muted);
+}
+
+.mfi-ed__body > p {
+  margin: 0 0 1.2em;
+}
+
+.mfi-ed__body > p:last-child {
+  margin-bottom: 0;
+}
+
+.mfi-ed__rule {
+  display: block;
+  width: 3.25rem;
+  height: 3px;
+  margin: 0 0 1.75rem;
+  background: var(--mfi-ed-red);
+  border: 0;
+}
+
+.mfi-ed [data-mfi-ed-reveal] {
+  opacity: 0;
+  transform: translateY(1rem);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.mfi-ed [data-mfi-ed-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mfi-ed [data-mfi-ed-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ——— Hero: centered editorial band ——— */
+.mfi-ed-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--mfi-ed-black);
+  color: var(--mfi-ed-cream);
+  padding: clamp(4rem, 9vw, 6.75rem) 0 clamp(3.5rem, 7vw, 5.25rem);
+  text-align: center;
+}
+
+.mfi-ed-hero__media {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.mfi-ed-hero__media picture,
+.mfi-ed-hero__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+  filter: grayscale(0.9) contrast(1.06) brightness(0.42);
+}
+
+.mfi-ed-hero__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(17, 17, 17, 0.35) 0%, rgba(17, 17, 17, 0.82) 70%),
+    linear-gradient(180deg, rgba(17, 17, 17, 0.55) 0%, rgba(17, 17, 17, 0.88) 100%);
+  pointer-events: none;
+}
+
+.mfi-ed-hero__content {
+  position: relative;
+  z-index: 2;
+  width: min(100% - 2.5rem, 42rem);
+  margin-inline: auto;
+}
+
+.mfi-ed-hero .mfi-ed__eyebrow {
+  color: var(--mfi-ed-red);
+}
+
+.mfi-ed-hero .mfi-ed__title {
+  color: var(--mfi-ed-cream);
+  margin-bottom: 1.1rem;
+}
+
+.mfi-ed-hero__support {
+  margin: 0 auto;
+  max-width: 34rem;
+  font-size: var(--mfi-type-body, clamp(15px, 1.05vw, 17px));
+  line-height: 1.65;
+  color: rgba(245, 243, 240, 0.86);
+}
+
+.mfi-ed-hero__accent {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 3;
+  width: min(12rem, 40vw);
+  height: 3px;
+  transform: translateX(-50%);
+  background: var(--mfi-ed-red);
+}
+
+/* ——— Intro ——— */
+.mfi-ed-intro {
+  padding: clamp(3.5rem, 8vw, 6rem) 0;
+  background: var(--mfi-ed-cream);
+}
+
+.mfi-ed-intro__inner {
+  width: min(100% - 2.5rem, var(--mfi-ed-wide));
+  margin-inline: auto;
+}
+
+/* ——— Featured 2×2 ——— */
+.mfi-ed-featured {
+  padding: clamp(3.25rem, 7vw, 5.75rem) 0;
+  background: var(--mfi-ed-sand);
+  border-block: 1px solid var(--mfi-ed-rule);
+}
+
+.mfi-ed-featured__head {
+  width: min(100% - 2.5rem, var(--mfi-ed-max));
+  margin: 0 auto 2.25rem;
+}
+
+.mfi-ed-featured__grid {
+  width: min(100% - 2.5rem, var(--mfi-ed-max));
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--mfi-ed-rule);
+}
+
+.mfi-ed-featured__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 1.75rem 1.5rem 1.75rem 0;
+  border-bottom: 1px solid var(--mfi-ed-rule);
+  text-decoration: none;
+  color: inherit;
+  transition: background 0.25s ease;
+}
+
+.mfi-ed-featured__card:nth-child(odd) {
+  padding-right: 1.75rem;
+  border-right: 1px solid var(--mfi-ed-rule);
+}
+
+.mfi-ed-featured__card:nth-child(even) {
+  padding-left: 1.75rem;
+  padding-right: 0;
+}
+
+.mfi-ed-featured__card:hover,
+.mfi-ed-featured__card:focus-visible {
+  background: rgba(17, 17, 17, 0.03);
+}
+
+.mfi-ed-featured__index {
+  margin: 0;
+  font-size: var(--mfi-type-eyebrow, clamp(11px, 0.8vw, 12px));
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mfi-ed-red);
+}
+
+.mfi-ed-featured__title {
+  margin: 0;
+  font-size: var(--mfi-type-card, clamp(17px, 1.25vw, 21px));
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.mfi-ed-featured__excerpt {
+  margin: 0;
+  font-size: var(--mfi-type-excerpt, clamp(14px, 1vw, 15px));
+  line-height: 1.6;
+  color: var(--mfi-ed-muted);
+  flex: 1;
+}
+
+.mfi-ed-featured__cta {
+  margin: 0.15rem 0 0;
+  font-size: var(--mfi-type-button, clamp(13px, 0.95vw, 15px));
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ——— Library ——— */
+.mfi-ed-library {
+  padding: clamp(3.5rem, 8vw, 6.5rem) 0;
+  background: var(--mfi-ed-cream);
+}
+
+.mfi-ed-library__head {
+  width: min(100% - 2.5rem, var(--mfi-ed-max));
+  margin: 0 auto 2.5rem;
+}
+
+.mfi-ed-library__list {
+  width: min(100% - 2.5rem, var(--mfi-ed-max));
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--mfi-ed-rule);
+}
+
+.mfi-ed-library__row {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) auto;
+  gap: 1.25rem;
+  align-items: start;
+  padding: 1.65rem 0;
+  border-bottom: 1px solid var(--mfi-ed-rule);
+  text-decoration: none;
+  color: inherit;
+  transition: background 0.25s ease;
+}
+
+.mfi-ed-library__row:hover,
+.mfi-ed-library__row:focus-visible {
+  background: rgba(17, 17, 17, 0.03);
+}
+
+.mfi-ed-library__index {
+  margin: 0.2rem 0 0;
+  font-size: var(--mfi-type-eyebrow, clamp(11px, 0.8vw, 12px));
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--mfi-ed-red);
+}
+
+.mfi-ed-library__title {
+  margin: 0 0 0.6rem;
+  font-size: var(--mfi-type-card, clamp(17px, 1.25vw, 21px));
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.mfi-ed-library__excerpt {
+  margin: 0;
+  font-size: var(--mfi-type-excerpt, clamp(14px, 1vw, 15px));
+  line-height: 1.6;
+  color: var(--mfi-ed-muted);
+  max-width: 44rem;
+}
+
+.mfi-ed-library__meta {
+  margin: 0.2rem 0 0;
+  font-size: var(--mfi-type-button, clamp(13px, 0.95vw, 15px));
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--mfi-ed-black);
+  text-decoration: underline;
+  text-underline-offset: 0.28em;
+}
+
+.mfi-ed-library__empty {
+  width: min(100% - 2.5rem, var(--mfi-ed-max));
+  margin-inline: auto;
+  color: var(--mfi-ed-muted);
+  font-size: var(--mfi-type-body, clamp(15px, 1.05vw, 17px));
+}
+
+/* ——— Philosophy ——— */
+.mfi-ed-philosophy {
+  padding: clamp(4rem, 9vw, 7rem) 0;
+  background: var(--mfi-ed-black);
+  color: var(--mfi-ed-cream);
+}
+
+.mfi-ed-philosophy__inner {
+  width: min(100% - 2.5rem, var(--mfi-ed-wide));
+  margin-inline: auto;
+  text-align: center;
+}
+
+.mfi-ed-philosophy .mfi-ed__eyebrow {
+  color: var(--mfi-ed-red);
+}
+
+.mfi-ed-philosophy .mfi-ed__title {
+  color: var(--mfi-ed-cream);
+  max-width: 14ch;
+  margin-inline: auto;
+}
+
+.mfi-ed-philosophy .mfi-ed__rule {
+  margin-inline: auto;
+}
+
+.mfi-ed-philosophy .mfi-ed__body {
+  color: var(--mfi-ed-muted-inv);
+  max-width: 40rem;
+  margin-inline: auto;
+}
+
+/* ——— Continue (3 links) ——— */
+.mfi-ed-continue {
+  padding: clamp(3.5rem, 8vw, 6rem) 0;
+  background: var(--mfi-ed-cream);
+}
+
+.mfi-ed-continue__inner {
+  width: min(100% - 2.5rem, var(--mfi-ed-max));
+  margin-inline: auto;
+}
+
+.mfi-ed-continue__links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.mfi-ed-continue__link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-height: 7rem;
+  padding: 1.6rem 1.35rem;
+  border: 1px solid var(--mfi-ed-rule);
+  text-decoration: none;
+  color: inherit;
+  background: #fff;
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.mfi-ed-continue__link:hover,
+.mfi-ed-continue__link:focus-visible {
+  border-color: var(--mfi-ed-black);
+  transform: translateY(-2px);
+}
+
+.mfi-ed-continue__link-label {
+  margin: 0;
+  font-size: var(--mfi-type-eyebrow, clamp(11px, 0.8vw, 12px));
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mfi-ed-red);
+}
+
+.mfi-ed-continue__link-title {
+  margin: 0;
+  font-size: var(--mfi-type-h3, clamp(19px, 1.6vw, 25px));
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+  line-height: 1.15;
+}
+
+@media screen and (max-width: 989px) {
+  .mfi-ed-featured__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mfi-ed-featured__card:nth-child(odd),
+  .mfi-ed-featured__card:nth-child(even) {
+    padding-left: 0;
+    padding-right: 0;
+    border-right: 0;
+  }
+
+  .mfi-ed-continue__links {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media screen and (max-width: 749px) {
+  .mfi-ed-library__row {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .mfi-ed-library__meta {
+    grid-column: 2;
+  }
+
+  .mfi-ed-hero {
+    padding: clamp(3.25rem, 12vw, 4.5rem) 0 clamp(3rem, 10vw, 4rem);
+  }
+}

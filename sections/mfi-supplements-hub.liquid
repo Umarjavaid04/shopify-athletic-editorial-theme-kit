@@ -1,0 +1,72 @@
+{{ 'mfi-reference-tables.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign base = pages.nutrition.url | default: '/pages/nutrition'
+-%}
+
+<section
+  id="MfiSupplementsHub-{{ section.id }}"
+  class="mfi-ref mfi-ref--supplements-hub"
+  aria-label="Supplements reference hub"
+>
+  <div class="mfi-ref__wrap">
+    <p class="mfi-ref__eyebrow">{{ section.settings.eyebrow | default: 'SUPPLEMENTS' | escape }}</p>
+    <h1 class="mfi-ref__title">{{ section.settings.heading | default: 'SUPPLEMENTS REFERENCE' | escape }}</h1>
+    {%- if section.settings.lede != blank -%}
+      <p class="mfi-ref__lede">{{ section.settings.lede | escape }}</p>
+    {%- endif -%}
+
+    <div class="mfi-ref__hub-grid">
+      <a class="mfi-ref__hub-card" href="{{ base }}?view=mfi-supp-strength">
+        <h2>Strength</h2>
+        <p>Muscle growth, strength, and recovery — 32 reference entries.</p>
+        <span>Open table →</span>
+      </a>
+      <a class="mfi-ref__hub-card" href="{{ base }}?view=mfi-supp-weight-loss">
+        <h2>Weight Loss</h2>
+        <p>Weight loss and energy — 23 reference entries.</p>
+        <span>Open table →</span>
+      </a>
+      <a class="mfi-ref__hub-card" href="{{ base }}?view=mfi-supp-general-health">
+        <h2>General Health</h2>
+        <p>General health — 53 reference entries in one continuous table.</p>
+        <span>Open table →</span>
+      </a>
+    </div>
+
+    <div class="mfi-ref__attrib">
+      <p class="mfi-ref__source">
+        Historical reference descriptions for education only. Not medical advice — consult a qualified professional before using supplements.
+      </p>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "MFI Supplements Hub",
+  "tag": "section",
+  "class": "mfi-supplements-hub-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "SUPPLEMENTS"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "SUPPLEMENTS REFERENCE"
+    },
+    {
+      "type": "textarea",
+      "id": "lede",
+      "label": "Supporting text",
+      "default": "Browse Strength, Weight Loss, and General Health reference tables. Separate from the Good Supplements article lineup guide."
+    }
+  ],
+  "presets": [{ "name": "MFI Supplements Hub" }]
+}
+{% endschema %}

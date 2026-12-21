@@ -1,0 +1,54 @@
+{% comment %}Optional section overrides. Keep-current defaults emit no font/weight rules.{% endcomment %}
+{% liquid
+  assign t = section.settings
+  assign title_targets = 'h1,h2,.iron-hero__heading,.mfi-story__heading,.mfi-approach__heading,.mfi-stronger__heading,.ptop__heading,.mfi-blog__heading,.fa-heading,.mfi-categories__title'
+  assign card_targets = 'h3,h4,.card__heading,.fa-product-title,.ptop__card-title,.mfi-blog__card-title,.mfi-approach__benefit-title,.mfi-stronger__feature-text'
+  assign body_targets = '.rte,.iron-hero__description,.mfi-story__description,.mfi-approach__description,.mfi-approach__benefit-description,.mfi-stronger__body,.ptop__description,.mfi-blog__description,.mfi-blog__excerpt,.fa-description,.mfi-categories__description,.collection__description,.footer-block__details-content'
+  assign label_targets = '.iron-hero__eyebrow,.mfi-story__eyebrow,.mfi-approach__eyebrow,.mfi-stronger__eyebrow,.ptop__eyebrow,.mfi-blog__eyebrow,.fa-eyebrow,.mfi-categories__eyebrow,.mfi-categories__label,.mfi-approach__number,.mfi-blog__meta'
+  assign button_targets = 'button,.button,.iron-hero__button,.mfi-story__button,.mfi-approach__link,.ptop__link,.mfi-blog__cta,.fa-shop-link,.mfi-categories__link,.header__menu-item,.menu-drawer__menu-item,.mega-menu__link,.footer-block__details-content .list-menu__item--link'
+%}
+<style>
+  {% if t.mfi_custom_fonts %}
+    {% assign font_weights = '100,200,300,400,500,600,700,800,900' | split: ',' %}
+    {{ t.mfi_heading_font | font_face: font_display: 'swap' }}
+    {{ t.mfi_body_font | font_face: font_display: 'swap' }}
+    {% for font_weight in font_weights %}
+      {% assign heading_variant = t.mfi_heading_font | font_modify: 'weight', font_weight %}
+      {% assign body_variant = t.mfi_body_font | font_modify: 'weight', font_weight %}
+      {% if heading_variant != blank %}{{ heading_variant | font_face: font_display: 'swap' }}{% endif %}
+      {% if body_variant != blank %}{{ body_variant | font_face: font_display: 'swap' }}{% endif %}
+    {% endfor %}
+    #shopify-section-{{ section.id }} {
+      --font-body-family:{{ t.mfi_body_font.family }},{{ t.mfi_body_font.fallback_families }};
+      --font-heading-family:{{ t.mfi_heading_font.family }},{{ t.mfi_heading_font.fallback_families }};
+      font-family:var(--font-body-family);
+      font-style:{{ t.mfi_body_font.style }};
+    }
+    #shopify-section-{{ section.id }} :is({{ title_targets }},{{ card_targets }}) {
+      font-family:var(--font-heading-family);
+      font-style:{{ t.mfi_heading_font.style }};
+    }
+    #shopify-section-{{ section.id }} :is({{ body_targets }},{{ label_targets }},{{ button_targets }}) {
+      font-family:var(--font-body-family);
+      font-style:{{ t.mfi_body_font.style }};
+    }
+  {% endif %}
+  {% if t.mfi_heading_weight != blank and t.mfi_heading_weight != 'current' %}
+    #shopify-section-{{ section.id }} :is({{ title_targets }}) { font-weight:{{ t.mfi_heading_weight }}; }
+    #shopify-section-{{ section.id }} :is({{ title_targets }}) :is(strong,b) { font-weight:inherit; }
+  {% endif %}
+  {% if t.mfi_card_weight != blank and t.mfi_card_weight != 'current' %}
+    #shopify-section-{{ section.id }} :is({{ card_targets }}) { font-weight:{{ t.mfi_card_weight }}; }
+    #shopify-section-{{ section.id }} :is({{ card_targets }}) :is(strong,b) { font-weight:inherit; }
+  {% endif %}
+  {% if t.mfi_body_weight != blank and t.mfi_body_weight != 'current' %}
+    #shopify-section-{{ section.id }} { font-weight:{{ t.mfi_body_weight }}; }
+    #shopify-section-{{ section.id }} :is({{ body_targets }}) { font-weight:{{ t.mfi_body_weight }}; }
+  {% endif %}
+  {% if t.mfi_label_weight != blank and t.mfi_label_weight != 'current' %}
+    #shopify-section-{{ section.id }} :is({{ label_targets }}) { font-weight:{{ t.mfi_label_weight }}; }
+  {% endif %}
+  {% if t.mfi_button_weight != blank and t.mfi_button_weight != 'current' %}
+    #shopify-section-{{ section.id }} :is({{ button_targets }}) { font-weight:{{ t.mfi_button_weight }}; }
+  {% endif %}
+</style>

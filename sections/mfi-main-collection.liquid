@@ -1,0 +1,1347 @@
+{% comment %}
+  MFI Main Collection Section
+  100% Real Store Products - No Fake Data.
+  Connects to Shopify OS 2.0 collection.products, variant color swatches with interactive
+  image switching, native collection.filters, native collection.sort_options, and Ajax Load More.
+{% endcomment %}
+
+{% liquid
+  assign s = section.settings
+  assign accent_color = s.accent_color | default: '#ce3635'
+  assign products_per_page = s.products_per_page | default: 12
+  assign sort_by = collection.sort_by | default: collection.default_sort_by
+%}
+
+<section
+  id="MfiMainCollection-{{ section.id }}"
+  class="mfi-col-main-section"
+  data-section-id="{{ section.id }}"
+  style="
+    --mfi-grid-bg: {{ s.bg_color | default: '#f9f8f6' }};
+    --mfi-grid-text: {{ s.text_color | default: '#111111' }};
+    --mfi-grid-muted: {{ s.muted_color | default: '#555555' }};
+    --mfi-grid-accent: {{ accent_color }};
+    --mfi-grid-border: {{ s.border_color | default: '#e5e2dc' }};
+    --mfi-grid-pt: {{ s.padding_top | default: 24 }}px;
+    --mfi-grid-pb: {{ s.padding_bottom | default: 60 }}px;
+    --mfi-grid-pt-m: {{ s.mobile_padding_top | default: 16 }}px;
+    --mfi-grid-pb-m: {{ s.mobile_padding_bottom | default: 40 }}px;
+    --mfi-grid-max-w: {{ s.max_width | default: 1360 }}px;
+    --mfi-cols-desktop: {{ s.columns_desktop | default: 4 }};
+    --mfi-cols-mobile: {{ s.columns_mobile | default: 2 }};
+    --mfi-aspect-ratio: {{ s.image_aspect_ratio | default: '1 / 1.18' }};
+  "
+>
+  <div class="mfi-col-container">
+    {% comment %} TOP FILTER & SORT TOOLBAR {% endcomment %}
+    <div class="mfi-toolbar">
+      <div class="mfi-toolbar-left">
+        {% if s.enable_filtering %}
+          {% comment %} FILTER BUTTON (Toggles Drawer) {% endcomment %}
+          <button
+            type="button"
+            class="mfi-btn-filter"
+            id="MfiFilterToggleBtn-{{ section.id }}"
+            aria-expanded="false"
+            aria-controls="MfiFilterDrawer-{{ section.id }}"
+          >
+            <svg class="mfi-icon-bars" width="14" height="11" viewBox="0 0 14 11" fill="currentColor">
+              <rect y="0" width="14" height="1.8" rx="0.9"/>
+              <rect y="4.6" width="14" height="1.8" rx="0.9"/>
+              <rect y="9.2" width="14" height="1.8" rx="0.9"/>
+            </svg>
+            <span>{{ s.filter_button_label | default: 'FILTER' }}</span>
+          </button>
+
+          {% comment %} QUICK FACET DROPDOWNS (Desktop) {% endcomment %}
+          {% if collection.filters.size > 0 %}
+            <div class="mfi-facet-dropdowns">
+              {% for filter in collection.filters limit: 4 %}
+                <div class="mfi-facet-dropdown" data-facet-index="{{ forloop.index0 }}">
+                  <button type="button" class="mfi-facet-trigger" aria-haspopup="true" aria-expanded="false">
+                    <span>{{ filter.label | upcase }}</span>
+                    <svg width="8" height="5" viewBox="0 0 8 5" fill="none"><path d="M1 1L4 4L7 1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                  </button>
+                  <div class="mfi-facet-menu" role="menu">
+                    <form class="mfi-facet-form" method="get">
+                      {% if filter.type == 'list' %}
+                        {% for val in filter.values %}
+                          <label class="mfi-facet-item">
+                            <input
+                              type="checkbox"
+                              name="{{ val.param_name }}"
+                              value="{{ val.value }}"
+                              {% if val.active %}checked{% endif %}
+                              onchange="this.form.submit()"
+                            >
+                            <span>{{ val.label }} ({{ val.count }})</span>
+                          </label>
+                        {% endfor %}
+                      {% elsif filter.type == 'price_range' %}
+                        <div class="mfi-price-facet-box">
+                          <div class="mfi-price-input-row">
+                            <input
+                              type="number"
+                              name="{{ filter.min_value.param_name }}"
+                              placeholder="From"
+                              value="{{ filter.min_value.value | money_without_currency | replace: ',', '' }}"
+                              class="mfi-facet-num"
+                            >
+                            <span>-</span>
+                            <input
+                              type="number"
+                              name="{{ filter.max_value.param_name }}"
+                              placeholder="To"
+                              value="{{ filter.max_value.value | money_without_currency | replace: ',', '' }}"
+                              class="mfi-facet-num"
+                            >
+                          </div>
+                          <button type="submit" class="mfi-facet-apply-sm">APPLY</button>
+                        </div>
+                      {% endif %}
+                    </form>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endif %}
+      </div>
+
+      <div class="mfi-toolbar-right">
+        {% if s.enable_sorting %}
+          {% comment %} SORT BY SELECT {% endcomment %}
+          <div class="mfi-sort-wrapper">
+            <label for="MfiSortBy-{{ section.id }}" class="mfi-sort-label">SORT BY:</label>
+            <div class="mfi-sort-select-wrap">
+              <form id="MfiSortForm-{{ section.id }}" method="get" class="mfi-sort-form">
+                {% comment %} Preserve active filters when sorting {% endcomment %}
+                {% for filter in collection.filters %}
+                  {% if filter.type == 'list' %}
+                    {% for val in filter.active_values %}
+                      <input type="hidden" name="{{ val.param_name }}" value="{{ val.value }}">
+                    {% endfor %}
+                  {% elsif filter.type == 'price_range' %}
+                    {% if filter.min_value.value %}
+                      <input type="hidden" name="{{ filter.min_value.param_name }}" value="{{ filter.min_value.value }}">
+                    {% endif %}
+                    {% if filter.max_value.value %}
+                      <input type="hidden" name="{{ filter.max_value.param_name }}" value="{{ filter.max_value.value }}">
+                    {% endif %}
+                  {% endif %}
+                {% endfor %}
+
+                <select
+                  name="sort_by"
+                  id="MfiSortBy-{{ section.id }}"
+                  class="mfi-sort-select"
+                  aria-label="Sort by"
+                  onchange="this.form.submit()"
+                >
+                  {% for option in collection.sort_options %}
+                    <option
+                      value="{{ option.value }}"
+                      {% if option.value == sort_by %}selected="selected"{% endif %}
+                    >
+                      {{ option.name | upcase }}
+                    </option>
+                  {% endfor %}
+                </select>
+                <svg class="mfi-sort-arrow" width="9" height="6" viewBox="0 0 9 6" fill="none"><path d="M1 1.5L4.5 5L8 1.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </form>
+            </div>
+          </div>
+        {% endif %}
+
+        {% comment %} PRODUCT COUNT {% endcomment %}
+        <div class="mfi-product-count">
+          <span>{{ collection.products_count }} PRODUCTS</span>
+        </div>
+      </div>
+    </div>
+
+    {% comment %} PRODUCT GRID WITH SHOPIFY PAGINATION {% endcomment %}
+    {% paginate collection.products by products_per_page %}
+      {% if collection.products.size == 0 %}
+        <div class="mfi-empty-state">
+          <h3 class="mfi-empty-title">NO PRODUCTS FOUND</h3>
+          <p class="mfi-empty-text">There are no products currently available in this collection.</p>
+          <a href="{{ routes.all_products_collection_url }}" class="mfi-btn-empty">EXPLORE ALL PRODUCTS</a>
+        </div>
+      {% else %}
+        <div class="mfi-product-grid" id="MfiProductGrid-{{ section.id }}">
+          {% for product in collection.products %}
+            {% liquid
+              # Badges determination
+              assign badge_text = ''
+              assign is_sale = false
+              if product.compare_at_price > product.price
+                assign is_sale = true
+              endif
+
+              for tag in product.tags
+                assign down_tag = tag | downcase
+                if down_tag contains 'bestseller' or down_tag contains 'best-seller'
+                  assign badge_text = s.bestseller_badge_label | default: 'BESTSELLER'
+                  break
+                elsif down_tag == 'new' or down_tag contains 'new-arrival'
+                  assign badge_text = s.new_badge_label | default: 'NEW'
+                  break
+                endif
+              endfor
+
+              if badge_text == '' and is_sale and s.show_sale_badge
+                assign badge_text = 'SALE'
+              endif
+
+              # Swatches determination: check options for 'color' or 'colour'
+              assign color_option_index = -1
+              for option in product.options_with_values
+                assign opt_down = option.name | downcase
+                if opt_down contains 'color' or opt_down contains 'colour' or opt_down contains 'style'
+                  assign color_option_index = forloop.index0
+                  assign color_option = option
+                  break
+                endif
+              endfor
+            %}
+
+            <article class="mfi-prod-card" data-product-id="{{ product.id }}">
+              <div class="mfi-prod-media">
+                {% if s.show_badges and badge_text != '' %}
+                  <span class="mfi-prod-badge">{{ badge_text }}</span>
+                {% endif %}
+
+                <a href="{{ product.url }}" class="mfi-prod-img-link">
+                  {% if product.featured_media != blank %}
+                    {% liquid
+                      assign mfi_card_img = product.featured_media
+                      assign mfi_card_w = mfi_card_img.width | default: 1200
+                      # Secondary hover images disabled (Angela): card hover must not change color/image.
+                    %}
+                    <img
+                      src="{{ mfi_card_img | image_url: width: 900 }}"
+                      srcset="
+                        {%- if mfi_card_w >= 360 -%}{{ mfi_card_img | image_url: width: 360 }} 360w,{%- endif -%}
+                        {%- if mfi_card_w >= 600 -%}{{ mfi_card_img | image_url: width: 600 }} 600w,{%- endif -%}
+                        {%- if mfi_card_w >= 900 -%}{{ mfi_card_img | image_url: width: 900 }} 900w,{%- endif -%}
+                        {%- if mfi_card_w >= 1200 -%}{{ mfi_card_img | image_url: width: 1200 }} 1200w,{%- endif -%}
+                        {{ mfi_card_img | image_url: width: 1600 }} 1600w
+                      "
+                      sizes="(min-width: 1200px) 360px, (min-width: 750px) 33vw, 50vw"
+                      alt="{{ mfi_card_img.alt | default: product.title | escape }}"
+                      class="mfi-prod-img"
+                      id="MfiProdImg-{{ product.id }}"
+                      loading="lazy"
+                      width="900"
+                      height="{% if mfi_card_img.aspect_ratio > 0 %}{{ 900 | divided_by: mfi_card_img.aspect_ratio | round }}{% else %}900{% endif %}"
+                    >
+                  {% else %}
+                    {{ 'product-1' | placeholder_svg_tag: 'mfi-prod-img-placeholder' }}
+                  {% endif %}
+                </a>
+              </div>
+
+              <div class="mfi-prod-info">
+                <h3 class="mfi-prod-title">
+                  <a href="{{ product.url }}">{{ product.title | upcase }}</a>
+                </h3>
+
+                <div class="mfi-prod-price">
+                  {% if product.price_varies %}
+                    <span class="mfi-price-min">From {{ product.price_min | money }}</span>
+                  {% else %}
+                    <span class="mfi-price-regular">{{ product.price | money }}</span>
+                  {% endif %}
+
+                  {% if product.compare_at_price > product.price %}
+                    <span class="mfi-prod-compare-price">{{ product.compare_at_price | money }}</span>
+                  {% endif %}
+                </div>
+
+                {% comment %} DYNAMIC COLOR SWATCHES FROM REAL VARIANTS {% endcomment %}
+                {% if s.show_swatches and color_option_index != -1 and color_option.values.size > 0 %}
+                  <div class="mfi-prod-swatches" role="radiogroup" aria-label="Available Colors">
+                    {% for color_val in color_option.values limit: 6 %}
+                      {% liquid
+                        capture mfi_swatch_meta
+                          render 'mfi-resolve-swatch-color', color: color_val, option_value: color_val
+                        endcapture
+                        assign mfi_swatch_parts = mfi_swatch_meta | strip | split: '|'
+                        assign swatch_hex = mfi_swatch_parts[0] | default: '#ebe6df'
+                        assign mfi_swatch_unresolved = mfi_swatch_parts[2]
+
+                        # Prefer sharp lifestyle mockups; skip low-res Artboard thumbs (~200px).
+                        assign variant_img_url = ''
+                        assign variant_url = product.url
+                        for v in product.variants
+                          if v.options[color_option_index] == color_val
+                            assign variant_url = v.url
+                            if v.featured_media != blank and v.featured_media.width >= 700
+                              assign variant_img_url = v.featured_media | image_url: width: 900
+                            endif
+                            break
+                          endif
+                        endfor
+                      %}
+                      <button
+                        type="button"
+                        class="mfi-swatch-btn{% if forloop.first %} is-active{% endif %}{% if mfi_swatch_unresolved == '1' %} mfi-swatch-btn--unresolved{% endif %}"
+                        style="--swatch-color: {{ swatch_hex }};{% if swatch_hex == '#ffffff' or swatch_hex == '#fff' %} box-shadow: inset 0 0 0 1px #d4d4d4;{% elsif mfi_swatch_unresolved == '1' %} box-shadow: inset 0 0 0 1px dashed #9a9590;{% endif %}"
+                        data-target-img="MfiProdImg-{{ product.id }}"
+                        data-variant-img="{{ variant_img_url }}"
+                        data-variant-url="{{ variant_url }}"
+                        data-swatch-hex="{{ swatch_hex }}"
+                        title="{{ color_val | escape }}"
+                        aria-label="{{ color_val | escape }}"
+                        aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+                      ></button>
+                    {% endfor %}
+                  </div>
+                {% endif %}
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+
+        {% comment %} LOAD MORE / PAGINATION {% endcomment %}
+        {% if paginate.pages > 1 and s.show_load_more %}
+          <div class="mfi-load-more-wrap">
+            {% if paginate.next %}
+              <button
+                type="button"
+                class="mfi-btn-load-more"
+                id="MfiLoadMoreBtn-{{ section.id }}"
+                data-next-url="{{ paginate.next.url }}"
+              >
+                <span>{{ s.load_more_label | default: 'LOAD MORE PRODUCTS' }}</span>
+                <span class="mfi-load-more-arrow">→</span>
+              </button>
+            {% else %}
+              <div class="mfi-all-loaded-msg">ALL {{ collection.products_count }} PRODUCTS LOADED</div>
+            {% endif %}
+          </div>
+        {% endif %}
+      {% endif %}
+    {% endpaginate %}
+  </div>
+
+  {% comment %} SLIDE-OUT FILTER DRAWER {% endcomment %}
+  {% if s.enable_filtering %}
+    <div class="mfi-filter-drawer-backdrop" id="MfiFilterBackdrop-{{ section.id }}"></div>
+    <aside
+      class="mfi-filter-drawer"
+      id="MfiFilterDrawer-{{ section.id }}"
+      aria-hidden="true"
+      role="dialog"
+      aria-label="Collection Filters"
+    >
+      <div class="mfi-drawer-header">
+        <h3 class="mfi-drawer-title">FILTERS</h3>
+        <button type="button" class="mfi-drawer-close" aria-label="Close filters">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 1L13 13M1 13L13 1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <form method="get" class="mfi-drawer-form" id="MfiDrawerFilterForm-{{ section.id }}">
+        <div class="mfi-drawer-body">
+          {% if collection.filters.size > 0 %}
+            {% for filter in collection.filters %}
+              <div class="mfi-drawer-group">
+                <h4 class="mfi-drawer-group-title">{{ filter.label | upcase }}</h4>
+                {% if filter.type == 'list' %}
+                  {% for val in filter.values %}
+                    <label class="mfi-facet-item">
+                      <input
+                        type="checkbox"
+                        name="{{ val.param_name }}"
+                        value="{{ val.value }}"
+                        {% if val.active %}checked{% endif %}
+                      >
+                      <span>{{ val.label }} ({{ val.count }})</span>
+                    </label>
+                  {% endfor %}
+                {% elsif filter.type == 'price_range' %}
+                  <div class="mfi-price-input-row">
+                    <input
+                      type="number"
+                      name="{{ filter.min_value.param_name }}"
+                      placeholder="Min"
+                      value="{{ filter.min_value.value | money_without_currency | replace: ',', '' }}"
+                      class="mfi-facet-num"
+                    >
+                    <span>-</span>
+                    <input
+                      type="number"
+                      name="{{ filter.max_value.param_name }}"
+                      placeholder="Max"
+                      value="{{ filter.max_value.value | money_without_currency | replace: ',', '' }}"
+                      class="mfi-facet-num"
+                    >
+                  </div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          {% else %}
+            <p style="font-size:12px; color:#666; margin:16px 0;">Configure storefront filters in Shopify Search & Discovery app to filter by availability, size, color, or price.</p>
+          {% endif %}
+        </div>
+
+        <div class="mfi-drawer-footer">
+          <a href="{{ collection.url }}" class="mfi-drawer-clear">CLEAR ALL</a>
+          <button type="submit" class="mfi-drawer-apply">APPLY FILTERS</button>
+        </div>
+      </form>
+    </aside>
+  {% endif %}
+</section>
+
+<style>
+  #MfiMainCollection-{{ section.id }} {
+    background-color: var(--mfi-grid-bg);
+    color: var(--mfi-grid-text);
+    padding-top: var(--mfi-grid-pt);
+    padding-bottom: var(--mfi-grid-pb);
+  }
+  .mfi-col-container {
+    max-width: var(--mfi-grid-max-w);
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+
+  /* TOOLBAR */
+  .mfi-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 0 20px;
+    border-bottom: 1px solid var(--mfi-grid-border);
+    margin-bottom: 32px;
+    position: relative;
+    z-index: 10;
+  }
+  .mfi-toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .mfi-toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-shrink: 0;
+  }
+
+  /* FILTER BUTTON */
+  .mfi-btn-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background-color: #000000;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 850;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 9px 18px;
+    border: none;
+    cursor: pointer;
+    border-radius: 0;
+    transition: background-color 0.15s ease;
+  }
+  .mfi-btn-filter:hover {
+    background-color: #262626;
+  }
+  .mfi-icon-bars {
+    display: block;
+  }
+
+  /* FACET DROPDOWNS */
+  .mfi-facet-dropdowns {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .mfi-facet-dropdown {
+    position: relative;
+  }
+  .mfi-facet-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: none;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mfi-grid-text);
+    cursor: pointer;
+    padding: 8px 0;
+    transition: color 0.15s ease;
+  }
+  .mfi-facet-trigger:hover {
+    color: var(--mfi-grid-accent);
+  }
+  .mfi-facet-trigger svg {
+    transition: transform 0.2s ease;
+  }
+  .mfi-facet-dropdown.is-open .mfi-facet-trigger svg {
+    transform: rotate(180deg);
+  }
+  .mfi-facet-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    background: #ffffff;
+    border: 1px solid var(--mfi-grid-border);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    padding: 16px;
+    min-width: 190px;
+    display: none;
+    z-index: 50;
+  }
+  .mfi-facet-dropdown.is-open .mfi-facet-menu {
+    display: block;
+  }
+  .mfi-facet-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: #222222;
+    cursor: pointer;
+    user-select: none;
+  }
+  .mfi-facet-item input[type="checkbox"] {
+    accent-color: #000000;
+    width: 14px;
+    height: 14px;
+    cursor: pointer;
+  }
+  .mfi-price-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .mfi-facet-num {
+    width: 70px;
+    padding: 6px;
+    font-size: 12px;
+    border: 1px solid #ccc;
+  }
+  .mfi-facet-apply-sm {
+    width: 100%;
+    background: #000;
+    color: #fff;
+    border: none;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 6px;
+    cursor: pointer;
+  }
+
+  /* SORT BY & PRODUCT COUNT */
+  .mfi-sort-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 850;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .mfi-sort-label {
+    color: var(--mfi-grid-text);
+  }
+  .mfi-sort-select-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+  .mfi-sort-form {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+  }
+  .mfi-sort-select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background: transparent;
+    border: 1px solid #c9c6be;
+    padding: 8px 28px 8px 12px;
+    font-size: 11px;
+    font-weight: 850;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--mfi-grid-text);
+    cursor: pointer;
+    border-radius: 0;
+    line-height: 1.2;
+    display: block;
+  }
+  .mfi-sort-select:focus {
+    outline: none;
+    border-color: #000000;
+  }
+  .mfi-sort-arrow {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    display: block;
+    width: 9px;
+    height: 6px;
+    color: var(--mfi-grid-text);
+  }
+  .mfi-product-count {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--mfi-grid-muted);
+    text-transform: uppercase;
+  }
+
+  /* PRODUCT GRID */
+  .mfi-product-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--mfi-cols-desktop), 1fr);
+    gap: 28px 24px;
+  }
+
+  /* PRODUCT CARD */
+  .mfi-prod-card {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    background: transparent;
+  }
+  .mfi-prod-media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: var(--mfi-aspect-ratio);
+    background-color: #ebe8e1;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .mfi-prod-img-link {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .mfi-prod-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+  }
+  /* Hover may zoom slightly, but must never swap to another color/image. */
+  .mfi-prod-card:hover .mfi-prod-img:not(.mfi-prod-img--secondary) {
+    transform: scale(1.035);
+  }
+  .mfi-prod-img--secondary {
+    display: none !important;
+  }
+
+  /* BADGES */
+  .mfi-prod-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background-color: var(--mfi-grid-accent);
+    color: #ffffff;
+    font-size: 9.5px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3.5px 8px;
+    z-index: 2;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  /* PRODUCT INFO */
+  .mfi-prod-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .mfi-prod-title {
+    font-size: 12.5px;
+    font-weight: 850;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    line-height: 1.35;
+    margin: 0 0 4px;
+    color: var(--mfi-grid-text);
+    font-family: inherit;
+  }
+  .mfi-prod-title a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+  .mfi-prod-title a:hover {
+    color: var(--mfi-grid-accent);
+  }
+  .mfi-prod-price {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--mfi-grid-text);
+    letter-spacing: 0.02em;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .mfi-prod-compare-price {
+    color: #999999;
+    text-decoration: line-through;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* SWATCHES */
+  .mfi-prod-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 2px;
+    max-width: 100%;
+  }
+  .mfi-swatch-btn {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background-color: var(--swatch-color, #111111);
+    border: 1px solid rgba(0,0,0,0.12);
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.15s ease;
+  }
+  .mfi-swatch-btn.is-active {
+    box-shadow: 0 0 0 1.5px #111111;
+    border: 2px solid #ffffff;
+  }
+  .mfi-swatch-btn:hover {
+    transform: scale(1.12);
+  }
+  .mfi-swatch-btn:focus {
+    outline: none;
+  }
+  .mfi-swatch-btn:focus-visible {
+    outline: 2px solid #111111;
+    outline-offset: 3px;
+  }
+  @media screen and (max-width: 749px) {
+    .mfi-swatch-btn {
+      width: 22px;
+      height: 22px;
+    }
+  }
+
+  /* EMPTY STATE */
+  .mfi-empty-state {
+    text-align: center;
+    padding: 60px 20px;
+  }
+  .mfi-empty-title {
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .mfi-empty-text {
+    font-size: 14px;
+    color: var(--mfi-grid-muted);
+    margin-bottom: 24px;
+  }
+  .mfi-btn-empty {
+    display: inline-block;
+    background: #000;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 850;
+    letter-spacing: 0.1em;
+    padding: 12px 28px;
+    text-decoration: none;
+  }
+
+  /* LOAD MORE */
+  .mfi-load-more-wrap {
+    display: flex;
+    justify-content: center;
+    margin-top: 48px;
+  }
+  .mfi-btn-load-more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background-color: #000000;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 850;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 13px 32px;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.15s ease;
+  }
+  .mfi-btn-load-more:hover {
+    background-color: #262626;
+    transform: translateY(-1px);
+  }
+  .mfi-load-more-arrow {
+    font-size: 14px;
+    transition: transform 0.2s ease;
+  }
+  .mfi-btn-load-more:hover .mfi-load-more-arrow {
+    transform: translateX(4px);
+  }
+  .mfi-all-loaded-msg {
+    font-size: 11px;
+    font-weight: 850;
+    letter-spacing: 0.1em;
+    color: var(--mfi-grid-muted);
+    text-transform: uppercase;
+  }
+
+  /* DRAWER */
+  .mfi-filter-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0,0,0,0.45);
+    z-index: 998;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+  }
+  .mfi-filter-drawer-backdrop.is-open {
+    opacity: 1;
+    visibility: visible;
+  }
+  .mfi-filter-drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 320px;
+    max-width: 85vw;
+    background: #ffffff;
+    z-index: 999;
+    box-shadow: 4px 0 24px rgba(0,0,0,0.15);
+    transform: translateX(-100%);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    flex-direction: column;
+  }
+  .mfi-filter-drawer.is-open {
+    transform: translateX(0);
+  }
+  .mfi-drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    border-bottom: 1px solid #e5e2dc;
+  }
+  .mfi-drawer-title {
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin: 0;
+  }
+  .mfi-drawer-close {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 6px;
+    color: #111;
+  }
+  .mfi-drawer-form {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+  }
+  .mfi-drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 24px;
+  }
+  .mfi-drawer-group {
+    margin-bottom: 24px;
+  }
+  .mfi-drawer-group-title {
+    font-size: 12px;
+    font-weight: 850;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin: 0 0 12px;
+    color: #111;
+  }
+  .mfi-drawer-footer {
+    display: flex;
+    gap: 12px;
+    padding: 16px 24px;
+    border-top: 1px solid #e5e2dc;
+  }
+  .mfi-drawer-clear {
+    flex: 1;
+    background: #f0eee9;
+    border: none;
+    padding: 12px;
+    font-size: 11px;
+    font-weight: 850;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    color: #111;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mfi-drawer-apply {
+    flex: 1.5;
+    background: #000;
+    color: #fff;
+    border: none;
+    padding: 12px;
+    font-size: 11px;
+    font-weight: 850;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 1024px) {
+    .mfi-facet-dropdowns {
+      display: none;
+    }
+  }
+
+  @media (max-width: 767px) {
+    #MfiMainCollection-{{ section.id }} {
+      padding-top: var(--mfi-grid-pt-m);
+      padding-bottom: var(--mfi-grid-pb-m);
+    }
+    .mfi-col-container {
+      padding: 0 16px;
+    }
+    .mfi-toolbar {
+      padding: 10px 0 16px;
+      margin-bottom: 20px;
+    }
+    .mfi-product-grid {
+      grid-template-columns: repeat(var(--mfi-cols-mobile), 1fr);
+      gap: 18px 12px;
+    }
+    .mfi-prod-title {
+      font-size: 11.5px;
+    }
+    .mfi-prod-price {
+      font-size: 12px;
+    }
+    .mfi-sort-label {
+      display: none;
+    }
+    .mfi-product-count {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  (function() {
+    function initMfiMainCollection() {
+      const section = document.getElementById('MfiMainCollection-{{ section.id }}');
+      if (!section) return;
+
+      // Filter Drawer Toggles
+      const filterBtn = section.querySelector('#MfiFilterToggleBtn-{{ section.id }}');
+      const drawer = section.querySelector('#MfiFilterDrawer-{{ section.id }}');
+      const backdrop = section.querySelector('#MfiFilterBackdrop-{{ section.id }}');
+      const closeBtn = drawer ? drawer.querySelector('.mfi-drawer-close') : null;
+
+      function openDrawer() {
+        if (!drawer || !backdrop) return;
+        drawer.classList.add('is-open');
+        backdrop.classList.add('is-open');
+        drawer.setAttribute('aria-hidden', 'false');
+        if (filterBtn) filterBtn.setAttribute('aria-expanded', 'true');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeDrawer() {
+        if (!drawer || !backdrop) return;
+        drawer.classList.remove('is-open');
+        backdrop.classList.remove('is-open');
+        drawer.setAttribute('aria-hidden', 'true');
+        if (filterBtn) filterBtn.setAttribute('aria-expanded', 'false');
+        document.body.style.overflow = '';
+      }
+
+      if (filterBtn) filterBtn.addEventListener('click', openDrawer);
+      if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+      if (backdrop) backdrop.addEventListener('click', closeDrawer);
+
+      // Facet Dropdown clicks
+      const facetDropdowns = section.querySelectorAll('.mfi-facet-dropdown');
+      facetDropdowns.forEach(function(dd) {
+        const trigger = dd.querySelector('.mfi-facet-trigger');
+        if (!trigger) return;
+        trigger.addEventListener('click', function(e) {
+          e.stopPropagation();
+          const isOpen = dd.classList.contains('is-open');
+          facetDropdowns.forEach(function(other) { other.classList.remove('is-open'); });
+          if (!isOpen) {
+            dd.classList.add('is-open');
+            trigger.setAttribute('aria-expanded', 'true');
+          } else {
+            trigger.setAttribute('aria-expanded', 'false');
+          }
+        });
+      });
+
+      document.addEventListener('click', function(e) {
+        if (!e.target.closest('.mfi-facet-dropdown')) {
+          facetDropdowns.forEach(function(dd) {
+            dd.classList.remove('is-open');
+            const trig = dd.querySelector('.mfi-facet-trigger');
+            if (trig) trig.setAttribute('aria-expanded', 'false');
+          });
+        }
+      });
+
+      // Swatches: click/tap only — never activate on hover (Angela feedback).
+      function activateSwatch(btn) {
+        const targetImgId = btn.getAttribute('data-target-img');
+        const variantImg = btn.getAttribute('data-variant-img');
+        const variantUrl = btn.getAttribute('data-variant-url');
+        const targetImg = targetImgId ? document.getElementById(targetImgId) : null;
+        const card = btn.closest('.mfi-prod-card');
+
+        if (targetImg && variantImg) {
+          targetImg.style.opacity = '0.5';
+          targetImg.src = variantImg;
+          targetImg.removeAttribute('srcset');
+          setTimeout(function() {
+            targetImg.style.opacity = '1';
+          }, 120);
+        }
+
+        if (card && variantUrl) {
+          const link = card.querySelector('.mfi-prod-img-link');
+          const titleLink = card.querySelector('.mfi-prod-title a');
+          if (link) link.href = variantUrl;
+          if (titleLink) titleLink.href = variantUrl;
+        }
+
+        const siblings = btn.parentElement.querySelectorAll('.mfi-swatch-btn');
+        siblings.forEach(function(s) {
+          s.classList.remove('is-active');
+          s.setAttribute('aria-pressed', 'false');
+        });
+        btn.classList.add('is-active');
+        btn.setAttribute('aria-pressed', 'true');
+      }
+
+      if (section.dataset.mfiSwatchBound !== 'true') {
+        section.dataset.mfiSwatchBound = 'true';
+        section.addEventListener('click', function(e) {
+          const btn = e.target.closest('.mfi-swatch-btn');
+          if (!btn || !section.contains(btn)) return;
+          e.preventDefault();
+          e.stopPropagation();
+          activateSwatch(btn);
+        });
+      }
+
+      // Ajax Load More Button
+      const loadMoreBtn = section.querySelector('#MfiLoadMoreBtn-{{ section.id }}');
+      const grid = section.querySelector('#MfiProductGrid-{{ section.id }}');
+
+      if (loadMoreBtn && grid && loadMoreBtn.dataset.mfiLoadBound !== 'true') {
+        loadMoreBtn.dataset.mfiLoadBound = 'true';
+        loadMoreBtn.addEventListener('click', function() {
+          const nextUrl = loadMoreBtn.getAttribute('data-next-url');
+          if (!nextUrl) return;
+
+          loadMoreBtn.disabled = true;
+          const span = loadMoreBtn.querySelector('span:first-child');
+          const originalText = span ? span.textContent : '';
+          if (span) span.textContent = 'LOADING...';
+
+          fetch(nextUrl)
+            .then(function(res) { return res.text(); })
+            .then(function(html) {
+              const parser = new DOMParser();
+              const doc = parser.parseFromString(html, 'text/html');
+              const newCards = doc.querySelectorAll('#MfiProductGrid-{{ section.id }} .mfi-prod-card');
+              const newLoadMore = doc.querySelector('#MfiLoadMoreBtn-{{ section.id }}');
+
+              newCards.forEach(function(card) {
+                grid.appendChild(card);
+              });
+
+              if (newLoadMore && newLoadMore.getAttribute('data-next-url')) {
+                loadMoreBtn.setAttribute('data-next-url', newLoadMore.getAttribute('data-next-url'));
+                loadMoreBtn.disabled = false;
+                if (span) span.textContent = originalText;
+              } else {
+                loadMoreBtn.parentElement.innerHTML = '<div class="mfi-all-loaded-msg">ALL PRODUCTS LOADED</div>';
+              }
+              /* Swatches use delegated click — no rebind needed. */
+            })
+            .catch(function(err) {
+              console.error('Error loading more products:', err);
+              if (span) span.textContent = originalText;
+              loadMoreBtn.disabled = false;
+            });
+        });
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initMfiMainCollection);
+    } else {
+      initMfiMainCollection();
+    }
+    document.addEventListener('shopify:section:load', initMfiMainCollection);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "MFI Main Collection Grid",
+  "tag": "section",
+  "class": "section-mfi-main-collection",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Grid Layout"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Desktop Columns",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Mobile Columns",
+      "options": [
+        { "value": "1", "label": "1 Column" },
+        { "value": "2", "label": "2 Columns" }
+      ],
+      "default": "2"
+    },
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "label": "Products Per Page",
+      "min": 4,
+      "max": 36,
+      "step": 4,
+      "default": 12
+    },
+    {
+      "type": "select",
+      "id": "image_aspect_ratio",
+      "label": "Product Image Aspect Ratio",
+      "options": [
+        { "value": "1 / 1.18", "label": "Athletic Tall (1:1.18)" },
+        { "value": "1 / 1", "label": "Square (1:1)" },
+        { "value": "3 / 4", "label": "Portrait (3:4)" }
+      ],
+      "default": "1 / 1.18"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_secondary_image",
+      "label": "Show Secondary Image on Hover (disabled)",
+      "default": false,
+      "info": "Kept for compatibility. Hover image swapping is permanently disabled so selected color swatches are not overridden."
+    },
+    {
+      "type": "header",
+      "content": "Product Card Features"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_swatches",
+      "label": "Show Dynamic Color Swatches",
+      "default": true,
+      "info": "Extracts real variant colors and switches the product photo when a swatch is clicked or tapped. Hover does not change color."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_badges",
+      "label": "Show Badges (BESTSELLER / NEW / SALE)",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sale_badge",
+      "label": "Show SALE Badge on Discounted Products",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "bestseller_badge_label",
+      "label": "Bestseller Badge Label",
+      "default": "BESTSELLER"
+    },
+    {
+      "type": "text",
+      "id": "new_badge_label",
+      "label": "New Arrival Badge Label",
+      "default": "NEW"
+    },
+    {
+      "type": "header",
+      "content": "Filtering & Sorting"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_filtering",
+      "label": "Enable Filtering",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sorting",
+      "label": "Enable Sorting",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "filter_button_label",
+      "label": "Filter Button Label",
+      "default": "FILTER"
+    },
+    {
+      "type": "header",
+      "content": "Load More Button"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_load_more",
+      "label": "Show Load More Button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "load_more_label",
+      "label": "Load More Button Label",
+      "default": "LOAD MORE PRODUCTS"
+    },
+    {
+      "type": "header",
+      "content": "Style & Colors"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#f9f8f6"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "muted_color",
+      "label": "Muted Text Color",
+      "default": "#555555"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent Color (Badges/Lines)",
+      "default": "#ce3635"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border Separator Color",
+      "default": "#e5e2dc"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Container Max Width (px)",
+      "min": 1000,
+      "max": 1600,
+      "step": 20,
+      "default": 1360
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Desktop Padding Top",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Desktop Padding Bottom",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Mobile Padding Top",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "Mobile Padding Bottom",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "default": 40
+    }
+  ],
+  "presets": [
+    {
+      "name": "MFI Main Collection Grid"
+    }
+  ]
+}
+{% endschema %}

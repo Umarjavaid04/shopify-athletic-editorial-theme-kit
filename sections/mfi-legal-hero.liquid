@@ -1,0 +1,87 @@
+{{ 'mfi-legal-page.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign s = section.settings
+  assign eyebrow = s.eyebrow | default: 'MADE FROM IRON / POLICIES'
+  assign handle = page.handle
+  assign display_title = page.title
+
+  case handle
+    when 'privacy-policy'
+      assign display_title = 'Privacy Policy.'
+      assign support_default = 'How Made From Iron collects, uses, and protects personal information on this store.'
+    when 'returns-exchanges-refunds'
+      assign display_title = 'Returns & Refunds.'
+      assign support_default = 'Return, exchange, and refund guidance for Made From Iron orders.'
+    when 'shipping-policy'
+      assign display_title = 'Shipping Policy.'
+      assign support_default = 'Processing, shipping, and delivery information for Made From Iron orders.'
+    when 'terms'
+      assign display_title = 'Terms of Service.'
+      assign support_default = 'The terms that apply when you browse or shop on the Made From Iron store.'
+    when 'cancellation-and-modification-policy'
+      assign display_title = 'Cancellation & Order Policy.'
+      assign support_default = 'How order changes and cancellations are handled for Made From Iron purchases.'
+    else
+      assign display_title = page.title | append: '.'
+      assign support_default = 'Official Made From Iron store policy information.'
+  endcase
+
+  if s.support != blank
+    assign support_text = s.support
+  else
+    assign support_text = support_default
+  endif
+-%}
+
+<section class="mfi-lg mfi-lg-hero" aria-labelledby="MfiLegalHero-{{ section.id }}">
+  <div class="mfi-lg-hero__grid" aria-hidden="true"></div>
+  <div class="mfi-lg-hero__accent" aria-hidden="true"></div>
+  <div class="mfi-lg-hero__inner">
+    {%- if s.show_breadcrumb -%}
+      <nav aria-label="Breadcrumb">
+        <ol class="mfi-lg__crumbs">
+          <li><a href="{{ routes.root_url }}">Home</a></li>
+          <li class="mfi-lg__crumbs-sep" aria-hidden="true">/</li>
+          <li><span>Policies</span></li>
+          <li class="mfi-lg__crumbs-sep" aria-hidden="true">/</li>
+          <li aria-current="page">{{ page.title | escape }}</li>
+        </ol>
+      </nav>
+    {%- endif -%}
+    <p class="mfi-lg__eyebrow">{{ eyebrow | escape }}</p>
+    <h1 id="MfiLegalHero-{{ section.id }}" class="mfi-lg__title">{{ display_title | escape }}</h1>
+    {%- if support_text != blank -%}
+      <p class="mfi-lg__lead">{{ support_text | escape }}</p>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "MFI Legal Hero",
+  "tag": "section",
+  "class": "mfi-legal-hero-host",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "MADE FROM IRON / POLICIES"
+    },
+    {
+      "type": "textarea",
+      "id": "support",
+      "label": "Optional support line override",
+      "info": "Leave blank to use the handle-based intro. Do not invent legal conditions or effective dates."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_breadcrumb",
+      "label": "Show breadcrumb",
+      "default": true
+    }
+  ],
+  "presets": [{ "name": "MFI Legal Hero" }]
+}
+{% endschema %}

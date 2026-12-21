@@ -1,0 +1,19 @@
+{% comment %}Bundled homepage photography fallback; an image picker selection takes priority in each section.{% endcomment %}
+{% liquid
+  assign intrinsic_width = 1672
+  assign intrinsic_height = 941
+  case asset
+    when 'mfi-workout.jpg', 'mfi-nutrition.jpg', 'mfi-education.jpg', 'mfi-supplements.jpg'
+      assign intrinsic_width = 1536
+      assign intrinsic_height = 1024
+  endcase
+%}
+<img
+  src="{{ asset | asset_url }}"
+  class="{{ image_class | escape }}"
+  alt="{{ alt | escape }}"
+  width="{{ intrinsic_width }}"
+  height="{{ intrinsic_height }}"
+  {% if eager %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %}
+  decoding="async"
+>

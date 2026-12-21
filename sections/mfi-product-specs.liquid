@@ -1,0 +1,368 @@
+{% comment %}
+  MFI Product Specs Section - "THE DETAILS MATTER."
+  Shopify OS 2.0 section with numbered athletic product specifications and customizable blocks.
+{% endcomment %}
+
+{% liquid
+  assign s = section.settings
+  assign accent_color = s.accent_color | default: '#ce3635'
+%}
+
+<section
+  id="MfiProductSpecs-{{ section.id }}"
+  class="mfi-specs-section"
+  style="
+    --mfi-ps-bg: {{ s.bg_color }};
+    --mfi-ps-text: {{ s.text_color }};
+    --mfi-ps-accent: {{ accent_color }};
+    --mfi-ps-border: {{ s.border_color }};
+    --mfi-ps-muted: {{ s.muted_color }};
+    --mfi-ps-pt: {{ s.padding_top }}px;
+    --mfi-ps-pb: {{ s.padding_bottom }}px;
+    --mfi-ps-pt-m: {{ s.mobile_padding_top }}px;
+    --mfi-ps-pb-m: {{ s.mobile_padding_bottom }}px;
+    --mfi-ps-max-w: {{ s.max_width }}px;
+  "
+>
+  <div class="mfi-ps-container">
+    <div class="mfi-ps-grid">
+      {% comment %} Left Column {% endcomment %}
+      <div class="mfi-ps-left">
+        <div class="mfi-ps-heading-wrap">
+          <h2 class="mfi-ps-heading">
+            <span class="mfi-ps-heading-line1">{{ s.heading_line_1 | default: 'THE DETAILS' }}</span>
+            <span class="mfi-ps-heading-line2">{{ s.heading_line_2 | default: 'MATTER.' }}</span>
+          </h2>
+          {% if s.show_accent_bar %}
+            <div class="mfi-ps-accent-bar" aria-hidden="true"></div>
+          {% endif %}
+        </div>
+        {% liquid
+          assign specs_desc = product.metafields.custom.specs_description | default: s.description
+        %}
+        {% if specs_desc != blank %}
+          <p class="mfi-ps-description">{{ specs_desc | escape }}</p>
+        {% endif %}
+      </div>
+
+      {% comment %} Right Column: Numbered Specs {% endcomment %}
+      <div class="mfi-ps-right">
+        <div class="mfi-ps-list">
+          {% for block in section.blocks %}
+            {% liquid
+              assign block_title_clean = block.settings.title | downcase
+              assign spec_text = block.settings.description
+              if block_title_clean contains 'fit' and product.metafields.custom.spec_fit != blank
+                assign spec_text = product.metafields.custom.spec_fit
+              elsif block_title_clean contains 'feel' and product.metafields.custom.spec_feel != blank
+                assign spec_text = product.metafields.custom.spec_feel
+              elsif block_title_clean contains 'purpose' and product.metafields.custom.spec_purpose != blank
+                assign spec_text = product.metafields.custom.spec_purpose
+              endif
+            %}
+            <div class="mfi-ps-item" {{ block.shopify_attributes }}>
+              <div class="mfi-ps-item-label">
+                <span class="mfi-ps-number">{{ block.settings.number | escape }}</span>
+                <span class="mfi-ps-dash">&mdash;</span>
+                <span class="mfi-ps-title">{{ block.settings.title | escape }}</span>
+              </div>
+              <div class="mfi-ps-item-text">
+                {{ spec_text | escape }}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  #MfiProductSpecs-{{ section.id }} {
+    background-color: var(--mfi-ps-bg);
+    color: var(--mfi-ps-text);
+    padding-top: var(--mfi-ps-pt);
+    padding-bottom: var(--mfi-ps-pb);
+  }
+  .mfi-ps-container {
+    max-width: var(--mfi-ps-max-w);
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+  .mfi-ps-grid {
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: 60px;
+    align-items: flex-start;
+  }
+  .mfi-ps-heading-wrap {
+    margin-bottom: 16px;
+    display: inline-block;
+  }
+  .mfi-ps-heading {
+    font-size: 32px;
+    line-height: 1.05;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    margin: 0 0 6px;
+    color: var(--mfi-ps-text);
+    display: flex;
+    flex-direction: column;
+  }
+  .mfi-ps-accent-bar {
+    width: 90px;
+    height: 3px;
+    background-color: var(--mfi-ps-accent);
+  }
+  .mfi-ps-description {
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--mfi-ps-muted);
+    max-width: 320px;
+    margin: 0;
+  }
+
+  /* Right Specs List */
+  .mfi-ps-list {
+    display: flex;
+    flex-direction: column;
+  }
+  .mfi-ps-item {
+    display: grid;
+    grid-template-columns: 160px 1fr;
+    gap: 24px;
+    align-items: center;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--mfi-ps-border);
+  }
+  .mfi-ps-item:first-child {
+    padding-top: 0;
+  }
+  .mfi-ps-item-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 850;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mfi-ps-text);
+  }
+  .mfi-ps-number {
+    font-weight: 900;
+  }
+  .mfi-ps-dash {
+    color: var(--mfi-ps-muted);
+  }
+  .mfi-ps-item-text {
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #444;
+  }
+
+  @media (max-width: 899px) {
+    #MfiProductSpecs-{{ section.id }} {
+      padding-top: var(--mfi-ps-pt-m);
+      padding-bottom: var(--mfi-ps-pb-m);
+    }
+    .mfi-ps-container {
+      padding: 0 20px;
+    }
+    .mfi-ps-grid {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+    .mfi-ps-item {
+      grid-template-columns: 1fr;
+      gap: 6px;
+      padding: 16px 0;
+    }
+    .mfi-ps-heading {
+      font-size: 26px;
+    }
+    .mfi-ps-description {
+      max-width: 100%;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "MFI Product Specs",
+  "tag": "section",
+  "class": "section",
+  "blocks": [
+    {
+      "type": "spec_item",
+      "name": "Specification Row",
+      "settings": [
+        {
+          "type": "text",
+          "id": "number",
+          "label": "Item Number",
+          "default": "01"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Item Title",
+          "default": "FIT"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "default": "Relaxed athletic silhouette."
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "type": "header",
+      "content": "Left Column Content"
+    },
+    {
+      "type": "text",
+      "id": "heading_line_1",
+      "label": "Heading Line 1",
+      "default": "THE DETAILS"
+    },
+    {
+      "type": "text",
+      "id": "heading_line_2",
+      "label": "Heading Line 2",
+      "default": "MATTER."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_accent_bar",
+      "label": "Show Accent Red Underline",
+      "default": true
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Designed with comfort, movement, and everyday versatility in mind."
+    },
+    {
+      "type": "header",
+      "content": "Colors & Spacing"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#f7f7f5"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent Color (Red Bar)",
+      "default": "#ce3635"
+    },
+    {
+      "type": "color",
+      "id": "muted_color",
+      "label": "Muted Text Color",
+      "default": "#666666"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Divider Border Color",
+      "default": "#e2dfd9"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "min": 1000,
+      "max": 1600,
+      "step": 20,
+      "unit": "px",
+      "label": "Max Container Width",
+      "default": 1360
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 20,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Desktop Padding Top",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 20,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "Desktop Padding Bottom",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "min": 16,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Mobile Padding Top",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "min": 16,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Mobile Padding Bottom",
+      "default": 32
+    }
+  ],
+  "presets": [
+    {
+      "name": "MFI Product Specs",
+      "blocks": [
+        {
+          "type": "spec_item",
+          "settings": {
+            "number": "01",
+            "title": "FIT",
+            "description": "Relaxed athletic silhouette."
+          }
+        },
+        {
+          "type": "spec_item",
+          "settings": {
+            "number": "02",
+            "title": "FEEL",
+            "description": "Comfortable construction for training and everyday wear."
+          }
+        },
+        {
+          "type": "spec_item",
+          "settings": {
+            "number": "03",
+            "title": "PURPOSE",
+            "description": "Versatile design that moves beyond the gym."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
+

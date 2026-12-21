@@ -1,0 +1,313 @@
+{% comment %}
+  MFI Collection Statement Banner - "MADE FOR THE WORK."
+  Centered athletic statement section with red accent lines and customizable copy.
+{% endcomment %}
+
+{% liquid
+  assign s = section.settings
+  assign accent_color = s.accent_color | default: '#ce3635'
+%}
+
+<section
+  id="MfiCollectionStatement-{{ section.id }}"
+  class="mfi-col-statement-section"
+  style="
+    --mfi-cs-bg: {{ s.bg_color | default: '#f9f8f6' }};
+    --mfi-cs-text: {{ s.text_color | default: '#111111' }};
+    --mfi-cs-accent: {{ accent_color }};
+    --mfi-cs-sub-color: {{ s.sub_color | default: '#666666' }};
+    --mfi-cs-pt: {{ s.padding_top | default: 44 }}px;
+    --mfi-cs-pb: {{ s.padding_bottom | default: 52 }}px;
+    --mfi-cs-pt-m: {{ s.mobile_padding_top | default: 32 }}px;
+    --mfi-cs-pb-m: {{ s.mobile_padding_bottom | default: 40 }}px;
+    --mfi-cs-max-w: {{ s.max_width | default: 1100 }}px;
+    --mfi-cs-title-size: {{ s.title_size | default: 28 }}px;
+    --mfi-cs-title-size-m: {{ s.mobile_title_size | default: 22 }}px;
+    --mfi-cs-sub-size: {{ s.subtitle_size | default: 13 }}px;
+    --mfi-cs-sub-size-m: {{ s.mobile_subtitle_size | default: 12 }}px;
+    --mfi-cs-line-w: {{ s.line_width | default: 48 }}px;
+    --mfi-cs-line-h: {{ s.line_height | default: 2 }}px;
+  "
+>
+  <div class="mfi-cs-container">
+    <div class="mfi-cs-inner">
+      <div class="mfi-cs-headline-wrap">
+        <span class="mfi-cs-line mfi-cs-line--left" aria-hidden="true"></span>
+        <h2 class="mfi-cs-title">{{ s.heading | default: 'MADE FOR THE WORK.' }}</h2>
+        <span class="mfi-cs-line mfi-cs-line--right" aria-hidden="true"></span>
+      </div>
+
+      {% if s.subtitle != blank %}
+        <p class="mfi-cs-subtitle">{{ s.subtitle }}</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<style>
+  #MfiCollectionStatement-{{ section.id }} {
+    background-color: var(--mfi-cs-bg);
+    color: var(--mfi-cs-text);
+    padding-top: var(--mfi-cs-pt);
+    padding-bottom: var(--mfi-cs-pb);
+    text-align: center;
+    border-top: {{ s.border_top_width | default: 0 }}px solid {{ s.border_top_color | default: '#e5e2dc' }};
+    border-bottom: {{ s.border_bottom_width | default: 0 }}px solid {{ s.border_bottom_color | default: '#e5e2dc' }};
+  }
+  .mfi-cs-container {
+    max-width: var(--mfi-cs-max-w);
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+  .mfi-cs-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .mfi-cs-headline-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+  }
+  .mfi-cs-line {
+    display: inline-block;
+    width: var(--mfi-cs-line-w);
+    height: var(--mfi-cs-line-h);
+    background-color: var(--mfi-cs-accent);
+    flex-shrink: 0;
+  }
+  .mfi-cs-title {
+    font-size: var(--mfi-cs-title-size);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    color: var(--mfi-cs-text);
+    margin: 0;
+    font-family: inherit;
+  }
+  .mfi-cs-subtitle {
+    font-size: var(--mfi-cs-sub-size);
+    line-height: 1.5;
+    color: var(--mfi-cs-sub-color);
+    margin: 0;
+    max-width: 620px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+  }
+
+  @media (max-width: 767px) {
+    #MfiCollectionStatement-{{ section.id }} {
+      padding-top: var(--mfi-cs-pt-m);
+      padding-bottom: var(--mfi-cs-pb-m);
+    }
+    .mfi-cs-headline-wrap {
+      gap: 12px;
+    }
+    .mfi-cs-line {
+      width: calc(var(--mfi-cs-line-w) * 0.6);
+    }
+    .mfi-cs-title {
+      font-size: var(--mfi-cs-title-size-m);
+    }
+    .mfi-cs-subtitle {
+      font-size: var(--mfi-cs-sub-size-m);
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "MFI Collection Statement",
+  "tag": "section",
+  "class": "section-mfi-collection-statement",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "MADE FOR THE WORK."
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "Training apparel built around discipline, consistency, and everyday progress."
+    },
+    {
+      "type": "header",
+      "content": "Style & Colors"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background Color",
+      "default": "#f9f8f6"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Heading Color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent Lines Color",
+      "default": "#ce3635"
+    },
+    {
+      "type": "color",
+      "id": "sub_color",
+      "label": "Subtitle Color",
+      "default": "#666666"
+    },
+    {
+      "type": "range",
+      "id": "line_width",
+      "label": "Accent Line Width (px)",
+      "min": 20,
+      "max": 100,
+      "step": 4,
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "line_height",
+      "label": "Accent Line Height (px)",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Desktop Title Size (px)",
+      "min": 18,
+      "max": 48,
+      "step": 1,
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "mobile_title_size",
+      "label": "Mobile Title Size (px)",
+      "min": 16,
+      "max": 32,
+      "step": 1,
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "subtitle_size",
+      "label": "Desktop Subtitle Size (px)",
+      "min": 11,
+      "max": 20,
+      "step": 1,
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "mobile_subtitle_size",
+      "label": "Mobile Subtitle Size (px)",
+      "min": 10,
+      "max": 16,
+      "step": 1,
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Container Max Width (px)",
+      "min": 600,
+      "max": 1600,
+      "step": 20,
+      "default": 1100
+    },
+    {
+      "type": "header",
+      "content": "Borders"
+    },
+    {
+      "type": "range",
+      "id": "border_top_width",
+      "label": "Border Top Width (px)",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "border_top_color",
+      "label": "Border Top Color",
+      "default": "#e5e2dc"
+    },
+    {
+      "type": "range",
+      "id": "border_bottom_width",
+      "label": "Border Bottom Width (px)",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "border_bottom_color",
+      "label": "Border Bottom Color",
+      "default": "#e5e2dc"
+    },
+    {
+      "type": "header",
+      "content": "Paddings"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Desktop Padding Top",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "default": 44
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Desktop Padding Bottom",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "default": 52
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_top",
+      "label": "Mobile Padding Top",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_bottom",
+      "label": "Mobile Padding Bottom",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "default": 40
+    }
+  ],
+  "presets": [
+    {
+      "name": "MFI Collection Statement"
+    }
+  ]
+}
+{% endschema %}
+

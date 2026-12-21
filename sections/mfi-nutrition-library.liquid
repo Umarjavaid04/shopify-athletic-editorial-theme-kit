@@ -1,0 +1,75 @@
+{%- liquid
+  assign s = section.settings
+  assign blog = blogs[s.blog]
+  assign heading = s.heading | default: 'COMPLETE NUTRITION LIBRARY'
+-%}
+
+<section
+  id="MfiNutritionLibrary-{{ section.id }}"
+  class="mfi-nu mfi-nu-library"
+  aria-labelledby="MfiNutritionLibraryHeading-{{ section.id }}"
+>
+  <div class="mfi-nu-library__head" data-mfi-nu-reveal>
+    <hr class="mfi-nu__rule" aria-hidden="true">
+    <p class="mfi-nu__eyebrow">{{ s.eyebrow | default: 'ALL ARTICLES' | escape }}</p>
+    <h2 id="MfiNutritionLibraryHeading-{{ section.id }}" class="mfi-nu__title">{{ heading | escape }}</h2>
+    {%- if s.subheading != blank -%}
+      <p class="mfi-nu__body">{{ s.subheading | escape }}</p>
+    {%- endif -%}
+  </div>
+
+  {%- if blog != blank and blog.articles_count > 0 -%}
+    <div class="mfi-nu-library__list">
+      {%- for article in blog.articles -%}
+        <a class="mfi-nu-library__row" href="{{ article.url }}" data-mfi-nu-reveal>
+          <p class="mfi-nu-library__index">{%- if forloop.index < 10 -%}0{%- endif -%}{{ forloop.index }}</p>
+          <div>
+            <h3 class="mfi-nu-library__title">{{ article.title | escape }}</h3>
+            {%- if article.excerpt != blank -%}
+              <p class="mfi-nu-library__excerpt">{{ article.excerpt | strip_html | truncate: 180 | escape }}</p>
+            {%- elsif article.content != blank -%}
+              <p class="mfi-nu-library__excerpt">{{ article.content | strip_html | truncate: 180 | escape }}</p>
+            {%- endif -%}
+          </div>
+          <p class="mfi-nu-library__meta">Read</p>
+        </a>
+      {%- endfor -%}
+    </div>
+  {%- else -%}
+    <p class="mfi-nu-library__empty">No published Nutrition articles yet.</p>
+  {%- endif -%}
+</section>
+
+{% schema %}
+{
+  "name": "MFI Nu Library",
+  "tag": "section",
+  "class": "mfi-nu-library-host",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "ALL ARTICLES"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "COMPLETE NUTRITION LIBRARY"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Every published Nutrition article from Made From Iron."
+    },
+    {
+      "type": "blog",
+      "id": "blog",
+      "label": "Nutrition blog"
+    }
+  ],
+  "presets": [{ "name": "MFI Nu Library" }]
+}
+{% endschema %}

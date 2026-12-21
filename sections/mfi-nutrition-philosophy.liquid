@@ -1,0 +1,53 @@
+{%- liquid
+  assign s = section.settings
+  assign heading = s.heading | default: 'CONSISTENCY STARTS WITH EVERYDAY CHOICES.'
+-%}
+
+<section
+  id="MfiNutritionPhilosophy-{{ section.id }}"
+  class="mfi-nu mfi-nu-philosophy"
+  aria-labelledby="MfiNutritionPhilosophyHeading-{{ section.id }}"
+>
+  <div class="mfi-nu-philosophy__inner" data-mfi-nu-reveal>
+    <p class="mfi-nu__eyebrow">{{ s.eyebrow | default: 'PHILOSOPHY' | escape }}</p>
+    <h2 id="MfiNutritionPhilosophyHeading-{{ section.id }}" class="mfi-nu__title">{{ heading | escape }}</h2>
+    <div class="mfi-nu__body">
+      {%- if s.body != blank -%}
+        {{ s.body }}
+      {%- else -%}
+        <p>
+          Progress in the kitchen is built the same way as progress under the bar—through repeatable decisions. Learn the basics, choose foods you can sustain, and keep showing up. Made From Iron nutrition education is written for that kind of everyday consistency.
+        </p>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "MFI Nu Philosophy",
+  "tag": "section",
+  "class": "mfi-nu-philosophy-host",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "PHILOSOPHY"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "CONSISTENCY STARTS WITH EVERYDAY CHOICES."
+    },
+    {
+      "type": "richtext",
+      "id": "body",
+      "label": "Body",
+      "default": "<p>Progress in the kitchen is built the same way as progress under the bar—through repeatable decisions. Learn the basics, choose foods you can sustain, and keep showing up. Made From Iron nutrition education is written for that kind of everyday consistency.</p>"
+    }
+  ],
+  "presets": [{ "name": "MFI Nu Philosophy" }]
+}
+{% endschema %}
